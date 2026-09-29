@@ -1,0 +1,2 @@
+channel = openai / openai/gpt-4o-mini
+文本调用 FAIL 耗时 15.2s  RuntimeError: OpenAI 兼容调用失败[https://models.github.ai/inference/openai/gpt-4o-mini]: JSONDecodeError: Expecting value: line 1 column 1 (char 0)
