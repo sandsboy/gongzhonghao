@@ -1,11 +1,14 @@
 name: LLM 连通性自检
 
-# 只手动触发，不参与定时：用来快速验证 Actions 里的 LLM 通道是否可用
-# （跑一次 ~1 分钟，比跑完整流水线 11 分钟快得多）
+# 只手动触发，不参与定时：用来快速验证 Actions 里的 LLM 通道是否可用（~1 分钟）。
+# 结果写入 output/_llm_probe.txt 并自动推回仓库，便于本机 git pull 后查看。
+# 注意：本机有代理会伪造 200/OK 响应（Content-Type: text/plain），本地探测不可信，
+# 必须以 Actions 里的结果为准。
 on:
   workflow_dispatch:
 
 permissions:
+  contents: write
   models: read
 
 jobs:
@@ -34,8 +37,10 @@ jobs:
           python-version: "3.11"
 
       - name: 探测通道
+        continue-on-error: true
         run: |
-          python - <<'PY'
+          mkdir -p output
+          python - <<'PY' 2>&1 | tee output/_llm_probe.txt
           import sys, json, os, time
           sys.path.insert(0, 'scripts')
           import llm
@@ -70,3 +75,17 @@ jobs:
               print('JSON 调用 FAIL 耗时 %.1fs  %s: %s' % (time.time() - t0, type(e).__name__, e))
               raise SystemExit(1)
           PY
+
+      - name: 把探测结果推回仓库
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A output/_llm_probe.txt
+          if git diff --cached --quiet; then
+            echo "无变化，跳过提交"
+          else
+            git commit -m "chore: LLM 探测结果 $(date -u +%F_%H%M%S)"
+            git pull --rebase origin main || true
+            git push
+          fi
