@@ -1,0 +1,23 @@
+{
+  "date": "2026-09-29",
+  "generated_at": "2026-09-29 17:28:01",
+  "articles": 3,
+  "stickers": 3,
+  "images": 0,
+  "needs_images": true,
+  "llm": {
+    "name": "openai",
+    "model": "openai/gpt-4o-mini"
+  },
+  "degraded": [
+    "改写后无成稿"
+  ],
+  "artifacts": {
+    "html_index": "output/2026-09-29/index.html",
+    "stickers_index": "output/2026-09-29/stickers/index.html",
+    "drafts": [
+      "drafts/2026-09-29.json",
+      "drafts/2026-09-29-stickers.json"
+    ]
+  }
+}
