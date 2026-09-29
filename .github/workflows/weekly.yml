@@ -31,15 +31,17 @@ jobs:
       WANT_STICKERS: "3"
 
       # ── LLM 通道（三选一，谁配了用谁；都不配就只出候选清单）──
-      # 1) 任意 OpenAI 兼容端点（Cursor 中转 / DeepSeek / 通义 / Kimi 都填这一组）
+      # 1) 任意 OpenAI 兼容 /chat/completions 端点（DeepSeek / 通义 / Kimi / Cursor 中转 都填这一组）
       LLM_API_BASE: ${{ secrets.LLM_API_BASE }}
       LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
       LLM_MODEL: ${{ secrets.LLM_MODEL }}
-      # 2) Cursor 专用（等价于上面，写在两处只是图省事）
+      # 2) Cursor Cloud Agents API（异步代理，非对话接口！base 固定 https://api.cursor.com，
+      #    Basic 认证，POST /v1/agents 创建并跑首轮 → 轮询 run 取 result）。result 可能返回摘要，
+      #    若长文生成不完整，请改用下面第 3 档 GitHub Models（真正的 chat completions，更稳）。
       CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
       CURSOR_API_BASE: ${{ secrets.CURSOR_API_BASE }}
       CURSOR_MODEL: ${{ secrets.CURSOR_MODEL }}
-      # 3) GitHub Models：不需要 secret，靠上面的 permissions.models: read
+      # 3) GitHub Models：OpenAI 兼容 chat completions，不需要 secret，靠上面的 permissions.models: read
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GH_MODEL: openai/gpt-4o-mini
 

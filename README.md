@@ -42,13 +42,26 @@ git branch -M main && git push -u origin main
 
 | Secret | 说明 |
 |---|---|
-| `LLM_API_BASE` | 任意 OpenAI 兼容端点，如 `https://api.cursor.ai/v1`、DeepSeek、通义、Kimi |
+| `LLM_API_BASE` | 任意 OpenAI 兼容 `/chat/completions` 端点，如 DeepSeek、通义、Kimi、或 Cursor 的中转地址 |
 | `LLM_API_KEY` | 对应的 key |
-| `LLM_MODEL` | 模型名，如 `gpt-4o-mini`、`claude-4-sonnet`、`deepseek-chat` |
+| `LLM_MODEL` | 模型名，如 `gpt-4o-mini`、`deepseek-chat` |
 
-或者只填 `CURSOR_API_KEY`（+ 可选 `CURSOR_API_BASE` / `CURSOR_MODEL`）走第 2 通道；
-或者什么都不填，用仓库自带的 `GITHUB_TOKEN` 走 GitHub Models（免费额度，需 workflow 里
-的 `permissions: models: read`，已配好）。三档优先级：自定义 > Cursor > GitHub Models。
+**或者只填 `CURSOR_API_KEY`** 走 Cursor Cloud Agents API（详见下）。
+**或者什么都不填**，用仓库自带的 `GITHUB_TOKEN` 走 GitHub Models（`openai/gpt-4o-mini`，
+OpenAI 兼容 chat completions，免费额度，需 workflow 里的 `permissions: models: read`，已配好）。
+
+三档优先级：**自定义 LLM > Cursor > GitHub Models**。
+
+> ⚠️ **关于 Cursor API**：你给的官方文档（`cursor.com/cn/docs/cloud-agent/api/endpoints`）
+> 是**云端智能体编排 API**，不是对话接口——没有 `/chat/completions`。
+> 本工程已按真文档实现：`POST https://api.cursor.com/v1/agents`（Basic 认证 `-u KEY:`，
+> 创建代理并立即跑首轮）→ 轮询 `GET /v1/agents/{id}/runs/{runId}` 直到 `FINISHED` → 读 `result`。
+> 注意两点：
+> 1. 它**异步**、且每次生成会在你 Cursor 账号里新建一个代理（少量 clutter）；
+> 2. `result` 字段在正常文本问答时是最终产出，但若是「摘要」而非完整正文，长文会不完整——
+>    这时**别用 Cursor 通道**，改用 GitHub Models（不设置 `CURSOR_API_KEY` 即自动回落，最稳）。
+> 可选：`CURSOR_API_BASE`（默认 `https://api.cursor.com`）、`CURSOR_MODEL`（默认 `composer-2`，
+> 可改 `claude-4-6-sonnet-thinking` 提质）。
 
 **选填：**
 
@@ -94,7 +107,7 @@ python scripts/finalize_local.py ^
 .github/workflows/weekly.yml   # 定时 + 手动触发、发邮件、回写仓库
 scripts/
   pipeline.py                  # 总入口：七步编排
-  llm.py                       # 统一 LLM 客户端（三档通道，只依赖标准库）
+  llm.py                       # 统一 LLM 客户端（三档通道：OpenAI 兼容 / Cursor 异步代理 / GitHub Models，仅标准库）
   rewrite.py                   # LLM 改写 + 硬性自检（字数/重合/禁用词）
   select_topics.py             # 选题（排除时政、跨周去重、主题分布）
   image_gen.py                 # 可选配图（OpenAI 兼容图像接口）
