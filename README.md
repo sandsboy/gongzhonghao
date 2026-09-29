@@ -50,6 +50,13 @@ git branch -M main && git push -u origin main
 **或者什么都不填**，用仓库自带的 `GITHUB_TOKEN` 走 GitHub Models（`openai/gpt-4o-mini`，
 OpenAI 兼容 chat completions，免费额度，需 workflow 里的 `permissions: models: read`，已配好）。
 
+> ⚠️ **GitHub Models 实测不可用（2026-09-29）**：Actions 里 `POST
+> https://models.github.ai/inference/chat/completions` 返回 **HTTP 200 + 纯文本 `OK`**
+> （`Content-Type: text/plain`），不是 JSON，解析直接失败，导致改写零产出。
+> 更坑的是**本机探测也一样返回 `OK`**——本机代理会伪造 200 响应，所以**本地测出来的"能通"是
+> 假的**，必须以 Actions 里的结果为准。结论：GitHub Models 这条路在本环境不可用，
+> 请用 Cursor 或自有 OpenAI 兼容端点。
+
 三档优先级：**自定义 LLM > Cursor > GitHub Models**。
 
 > ⚠️ **关于 Cursor API**：你给的官方文档（`cursor.com/cn/docs/cloud-agent/api/endpoints`）

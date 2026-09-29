@@ -65,6 +65,22 @@ def _post_json(url, payload, headers, timeout):
         return json.loads(resp.read().decode("utf-8", "replace"))
 
 
+def _post_raw(url, payload, headers, timeout):
+    """返回 (status, 原始响应文本)。HTTPError 也正常返回状态码与 body，便于诊断。"""
+    data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    req = urllib.request.Request(url, data=data, headers=headers, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return resp.status, resp.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        body = ""
+        try:
+            body = e.read().decode("utf-8", "replace")
+        except Exception:
+            pass
+        return e.code, body
+
+
 def _openai_chat(base, key, model, messages, temperature, max_tokens, timeout, retries):
     url = base + "/chat/completions"
     headers = {
@@ -80,25 +96,30 @@ def _openai_chat(base, key, model, messages, temperature, max_tokens, timeout, r
     }
     last = ""
     for attempt in range(retries):
+        status, body = _post_raw(url, payload, headers, timeout)
+        # 先判状态码：非 2xx 直接报清楚（含 body 片段）
+        if status is None or status >= 400:
+            last = "HTTP %s，响应体前200字: %s" % (status, (body or "")[:200])
+            if status == 429 or (status or 0) >= 500:
+                if attempt < retries - 1:
+                    time.sleep(5 * (attempt + 1))
+                    continue
+            break
+        # 2xx 但 body 不是 JSON：把原始内容报出来（GitHub Models 曾返回 200 + 纯文本 "OK"）
         try:
-            r = _post_json(url, payload, headers, timeout)
+            r = json.loads(body)
+        except Exception:
+            last = "响应非 JSON（status=%s，Content 前200字: %s）" % (status, (body or "")[:200])
+            if attempt < retries - 1:
+                time.sleep(5 * (attempt + 1))
+                continue
+            break
+        try:
             return r["choices"][0]["message"]["content"]
-        except urllib.error.HTTPError as e:
-            body = ""
-            try:
-                body = e.read().decode("utf-8", "replace")[:300]
-            except Exception:
-                pass
-            last = "HTTP %s %s" % (e.code, body)
-            if e.code != 429 and 400 <= e.code < 500:
-                break
         except (KeyError, IndexError):
-            last = "响应结构异常"
-        except Exception as e:
-            last = "%s: %s" % (type(e).__name__, e)
-        if attempt < retries - 1:
-            time.sleep(5 * (attempt + 1))
-    raise RuntimeError("OpenAI 兼容调用失败[%s/%s]: %s" % (base, model, last))
+            last = "响应结构异常: " + json.dumps(r, ensure_ascii=False)[:200]
+            break
+    raise RuntimeError("OpenAI 兼容调用失败[base=%s, model=%s]: %s" % (base, model, last))
 
 
 # --------------------------------------------------------------------------
