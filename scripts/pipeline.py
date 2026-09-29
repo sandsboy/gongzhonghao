@@ -156,13 +156,21 @@ def main():
         write_manifest(date, na, ns, 0, True, None, degraded)
         write_summary(date, na, ns, 0, 0, degraded)
         return 0
-    ok, _ = run(["scripts/rewrite.py", "--date", date], timeout=1800)
+    log("    通道：%s / %s" % (channel[0], channel[3]))
+    ok, out = run(["scripts/rewrite.py", "--date", date], timeout=1800)
     log("    改写 %s" % ("完成" if ok else "失败"))
     if not ok:
         degraded.append("改写步骤失败")
 
     n_art = count_articles(os.path.join(ROOT, "drafts", "%s.json" % date))
     n_stk = count_articles(os.path.join(ROOT, "drafts", "%s-stickers.json" % date))
+    # 关键：run() 会吞掉子进程输出，零产出时必须回显，否则失败原因完全不可见
+    if not ok or (n_art == 0 and n_stk == 0):
+        lines = [l for l in out.splitlines() if l.strip()]
+        log("    ---- rewrite.py 输出尾部（最多 25 行）----")
+        for l in lines[-25:]:
+            log("    | " + l[:200])
+        log("    ------------------------------------------")
     if n_art == 0 and n_stk == 0:
         degraded.append("改写后无成稿")
         write_manifest(date, na, ns, 0, True,

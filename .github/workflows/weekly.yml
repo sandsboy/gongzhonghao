@@ -70,6 +70,21 @@ jobs:
       - name: 装依赖
         run: python -m pip install --upgrade pip && pip install -r requirements.txt
 
+      - name: LLM 连通性自检
+        continue-on-error: true
+        run: |
+          python - <<'PY'
+          import sys
+          sys.path.insert(0, 'scripts')
+          import llm
+          ch = llm.pick_channel()
+          print('channel =', (ch[0] if ch else 'None'), '/', (ch[3] if ch else '-'))
+          if not ch:
+              raise SystemExit('未配置任何 LLM 通道，将只出候选清单')
+          reply = llm.chat([{'role': 'user', 'content': '只回复OK两个字'}], max_tokens=10, timeout=90)
+          print('reply =', repr((reply or ''))[:150])
+          PY
+
       - name: 跑流水线
         id: build
         continue-on-error: true

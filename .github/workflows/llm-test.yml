@@ -1,0 +1,72 @@
+name: LLM 连通性自检
+
+# 只手动触发，不参与定时：用来快速验证 Actions 里的 LLM 通道是否可用
+# （跑一次 ~1 分钟，比跑完整流水线 11 分钟快得多）
+on:
+  workflow_dispatch:
+
+permissions:
+  models: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONIOENCODING: utf-8
+      PYTHONUTF8: "1"
+      LLM_API_BASE: ${{ secrets.LLM_API_BASE }}
+      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+      LLM_MODEL: ${{ secrets.LLM_MODEL }}
+      CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
+      CURSOR_API_BASE: ${{ secrets.CURSOR_API_BASE }}
+      CURSOR_MODEL: ${{ secrets.CURSOR_MODEL }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_MODEL: openai/gpt-4o-mini
+
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 探测通道
+        run: |
+          python - <<'PY'
+          import sys, json, os, time
+          sys.path.insert(0, 'scripts')
+          import llm
+
+          ch = llm.pick_channel()
+          print('channel =', (ch[0] if ch else 'None'), '/', (ch[3] if ch else '-'))
+          if not ch:
+              raise SystemExit('未配置任何 LLM 通道')
+
+          # 1) 纯文本
+          t0 = time.time()
+          try:
+              r = llm.chat([{'role': 'user', 'content': '只回复OK两个字'}], max_tokens=10, timeout=90)
+              print('文本调用 OK  耗时 %.1fs  回复=%r' % (time.time() - t0, (r or '')[:60]))
+          except Exception as e:
+              print('文本调用 FAIL 耗时 %.1fs  %s: %s' % (time.time() - t0, type(e).__name__, e))
+              raise SystemExit(1)
+
+          # 2) JSON 模式（rewrite.py 实际用的就是这个）
+          t0 = time.time()
+          try:
+              j = llm.chat_json(
+                  [{'role': 'user',
+                    'content': '写一个关于秋日豆腐美食的短介绍，输出 JSON：'
+                               '{"title": "...", "lead": "...", "sections": [{"h": "...", "p": "..."}]}'}],
+                  max_tokens=800, timeout=180)
+              print('JSON 调用 OK  耗时 %.1fs  keys=%s' % (time.time() - t0, list(j.keys())))
+              print('  标题示例 =', repr(j.get('title', ''))[:80])
+              body = json.dumps(j, ensure_ascii=False)
+              print('  总字符数 =', len(body))
+          except Exception as e:
+              print('JSON 调用 FAIL 耗时 %.1fs  %s: %s' % (time.time() - t0, type(e).__name__, e))
+              raise SystemExit(1)
+          PY
