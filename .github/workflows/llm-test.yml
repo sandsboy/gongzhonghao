@@ -47,6 +47,29 @@ jobs:
 
           ch = llm.pick_channel()
           print('channel =', (ch[0] if ch else 'None'), '/', (ch[3] if ch else '-'))
+
+          # 裸 HTTP 探测：拿到真实状态码与响应体（llm.py 只报 JSONDecodeError，看不出 401/403）
+          import urllib.request, urllib.error
+          for ep in ['https://models.github.ai/inference',
+                     'https://models.inference.ai.azure.com']:
+              payload = {'model': 'openai/gpt-4o-mini',
+                         'messages': [{'role': 'user', 'content': 'say OK'}],
+                         'max_tokens': 10}
+              req = urllib.request.Request(
+                  ep + '/chat/completions',
+                  data=json.dumps(payload).encode('utf-8'),
+                  headers={'Content-Type': 'application/json',
+                           'Authorization': 'Bearer ' + os.environ.get('GITHUB_TOKEN', '')})
+              try:
+                  with urllib.request.urlopen(req, timeout=60) as r:
+                      print('RAW %s -> status %s' % (ep, r.status))
+                      print('   body[:300] =', r.read().decode('utf-8', 'replace')[:300])
+              except urllib.error.HTTPError as e:
+                  print('RAW %s -> HTTPError %s' % (ep, e.code))
+                  print('   body[:300] =', e.read().decode('utf-8', 'replace')[:300])
+              except Exception as e:
+                  print('RAW %s -> %s: %s' % (ep, type(e).__name__, e))
+
           if not ch:
               raise SystemExit('未配置任何 LLM 通道')
 
