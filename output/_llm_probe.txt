@@ -1,2 +1,6 @@
 channel = openai / openai/gpt-4o-mini
+RAW https://models.github.ai/inference -> status 200
+   body[:300] = OK
+
+RAW https://models.inference.ai.azure.com -> URLError: <urlopen error [Errno -2] Name or service not known>
 文本调用 FAIL 耗时 15.2s  RuntimeError: OpenAI 兼容调用失败[https://models.github.ai/inference/openai/gpt-4o-mini]: JSONDecodeError: Expecting value: line 1 column 1 (char 0)
