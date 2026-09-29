@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+# 抓包原始数据不入库存，避免仓库膨胀
+raw/
+raw_ct/
+raw_jkb/
+raw_kp/
+raw_wx/
+run.log
+.DS_Store

@@ -1,0 +1,111 @@
+name: 人民日报周更·云端备料
+
+on:
+  # 周一 00:30 UTC = 北京时间 08:30（GitHub 的 cron 一律用 UTC）
+  # 与本机主任务同一时点，谁先跑出来算谁的；靠 state/weekly_state.json 幂等，不会重复产出
+  schedule:
+    - cron: "30 0 * * 1"
+  # 允许在网页上手动点一下就跑，方便验收和临时补跑
+  workflow_dispatch:
+    inputs:
+      run_date:
+        description: "运行日期 YYYY-MM-DD（留空=今天）"
+        required: false
+        default: ""
+
+permissions:
+  contents: write   # 回写 data/（跨周去重）与 output/
+  models: read      # 免费用 GitHub Models（若走 GITHUB_TOKEN 通道）
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    env:
+      PYTHONIOENCODING: utf-8
+      PYTHONUTF8: "1"
+      TZ: Asia/Shanghai
+      RUN_DATE: ${{ github.event.inputs.run_date }}
+      WANT_ARTICLES: "3"
+      WANT_STICKERS: "3"
+
+      # ── LLM 通道（三选一，谁配了用谁；都不配就只出候选清单）──
+      # 1) 任意 OpenAI 兼容端点（Cursor 中转 / DeepSeek / 通义 / Kimi 都填这一组）
+      LLM_API_BASE: ${{ secrets.LLM_API_BASE }}
+      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+      LLM_MODEL: ${{ secrets.LLM_MODEL }}
+      # 2) Cursor 专用（等价于上面，写在两处只是图省事）
+      CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
+      CURSOR_API_BASE: ${{ secrets.CURSOR_API_BASE }}
+      CURSOR_MODEL: ${{ secrets.CURSOR_MODEL }}
+      # 3) GitHub Models：不需要 secret，靠上面的 permissions.models: read
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_MODEL: openai/gpt-4o-mini
+
+      # ── 图像通道（可选；不配就跳过配图，标记待本机补）──
+      IMAGE_API_BASE: ${{ secrets.IMAGE_API_BASE }}
+      IMAGE_API_KEY: ${{ secrets.IMAGE_API_KEY }}
+      IMAGE_MODEL: ${{ secrets.IMAGE_MODEL }}
+      IMAGE_SIZE: "1024x1024"
+
+      # ── 邮件通知 ──
+      SMTP_HOST: smtp.qq.com
+      SMTP_PORT: "465"
+      SMTP_USER: ${{ secrets.SMTP_USER }}
+      SMTP_PASS: ${{ secrets.SMTP_PASS }}
+      MAIL_TO: ${{ secrets.MAIL_TO }}
+
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 装依赖
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+
+      - name: 跑流水线
+        id: build
+        continue-on-error: true
+        run: python scripts/pipeline.py 2>&1 | tee run.log
+
+      - name: 发邮件
+        if: always()
+        run: python send_report.py
+
+      - name: 上传产物为构件
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-${{ github.run_number }}
+          path: |
+            output/**
+            drafts/**
+          if-no-files-found: warn
+
+      - name: 回写历史（跨周去重靠它）
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          # 抓包原始数据不入库，避免仓库膨胀
+          git rm -r --cached --ignore-unmatch "raw*" >/dev/null 2>&1 || true
+          rm -rf raw raw_ct raw_jkb raw_kp raw_wx
+          git add -A data output drafts 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "无变化，跳过提交"
+          else
+            git commit -m "chore: 第 $(date +%V) 周备料回写"
+            git push
+          fi
+
+      - name: 失败时把日志打出来
+        if: steps.build.outcome == 'failure'
+        run: |
+          echo "::error::流水线失败，日志如下"
+          cat run.log
+          exit 1
