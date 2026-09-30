@@ -50,7 +50,7 @@ jobs:
 
           # 列出 Cursor 当前可用模型（模型列表是动态的，composer-2 已失效的前车之鉴）
           if ch and ch[0] == 'cursor':
-              import base64
+              import base64, urllib.request, urllib.error
               auth = base64.b64encode((ch[2] + ':').encode()).decode()
               mreq = urllib.request.Request(ch[1] + '/v1/models',
                                             headers={'Authorization': 'Basic ' + auth})
