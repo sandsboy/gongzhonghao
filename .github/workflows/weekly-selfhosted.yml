@@ -11,8 +11,10 @@ name: 人民日报周更·全流程（云主机 runner）
 # 本工作流启用后，请停用 weekly.yml 与本机周一 08:30 的主任务，避免两边各出一份。
 
 on:
-  schedule:
-    - cron: "30 0 * * 1"      # 周一 00:30 UTC = 北京时间 08:30
+  # 定时**先关着**：现在还没有 self-hosted runner，到点会让 job 一直排队卡住。
+  # 云主机装好 runner 后，把下面两行注释放开即可（或直接在 Actions 页面启用）。
+  # schedule:
+  #   - cron: "30 0 * * 1"    # 周一 00:30 UTC = 北京时间 08:30
   workflow_dispatch:
     inputs:
       run_date:
