@@ -43,8 +43,10 @@ def pick_channel():
     ckey = (os.environ.get("CURSOR_API_KEY") or "").strip()
     if ckey:
         cbase = (os.environ.get("CURSOR_API_BASE") or "https://api.cursor.com").strip()
+        # 模型列表是动态的（composer-2 已被 composer-2.5 取代，硬编码会 400 invalid_model）。
+        # 留空 = 创建代理时不传 model 字段，走「用户→团队→系统」默认模型，最稳。
         return ("cursor", cbase.rstrip("/"), ckey,
-                (os.environ.get("CURSOR_MODEL") or "composer-2").strip())
+                (os.environ.get("CURSOR_MODEL") or "").strip())
 
     # A.2 GitHub Models（OpenAI 兼容 chat completions，免费，最稳的兜底）
     tok = (os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or "").strip()
@@ -164,12 +166,14 @@ def _cursor_generate(text, base, key, model, timeout=600, retries=3):
     last = ""
     for attempt in range(retries):
         try:
-            created = _cursor_http("POST", base + "/v1/agents", key, {
+            payload = {
                 "name": "rmrb-rewrite",
                 "prompt": {"text": text},
-                "model": {"id": model},
                 "mode": "agent",
-            }, timeout=60)
+            }
+            if model:
+                payload["model"] = {"id": model}
+            created = _cursor_http("POST", base + "/v1/agents", key, payload, timeout=60)
             agent_id = created["agent"]["id"]
             run_id = created["run"]["id"]
         except urllib.error.HTTPError as e:

@@ -48,6 +48,19 @@ jobs:
           ch = llm.pick_channel()
           print('channel =', (ch[0] if ch else 'None'), '/', (ch[3] if ch else '-'))
 
+          # 列出 Cursor 当前可用模型（模型列表是动态的，composer-2 已失效的前车之鉴）
+          if ch and ch[0] == 'cursor':
+              import base64
+              auth = base64.b64encode((ch[2] + ':').encode()).decode()
+              mreq = urllib.request.Request(ch[1] + '/v1/models',
+                                            headers={'Authorization': 'Basic ' + auth})
+              try:
+                  with urllib.request.urlopen(mreq, timeout=30) as r:
+                      items = json.load(r).get('items', [])
+                      print('可用模型:', [m.get('id') for m in items])
+              except Exception as e:
+                  print('列出模型 FAIL:', type(e).__name__, e)
+
           # 裸 HTTP 探测：拿到真实状态码与响应体（llm.py 只报 JSONDecodeError，看不出 401/403）
           import urllib.request, urllib.error
           for ep in ['https://models.github.ai/inference',
