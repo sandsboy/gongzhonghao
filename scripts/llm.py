@@ -173,7 +173,8 @@ def _cursor_generate(text, base, key, model, timeout=600, retries=3):
             }
             if model:
                 payload["model"] = {"id": model}
-            created = _cursor_http("POST", base + "/v1/agents", key, payload, timeout=60)
+            # 创建代理的响应实测经常 >60s（云端要起虚拟机、排队），必须放宽
+            created = _cursor_http("POST", base + "/v1/agents", key, payload, timeout=240)
             agent_id = created["agent"]["id"]
             run_id = created["run"]["id"]
         except urllib.error.HTTPError as e:

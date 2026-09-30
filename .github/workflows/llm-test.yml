@@ -14,7 +14,7 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     env:
       PYTHONIOENCODING: utf-8
       PYTHONUTF8: "1"
@@ -89,7 +89,7 @@ jobs:
           # 1) 纯文本
           t0 = time.time()
           try:
-              r = llm.chat([{'role': 'user', 'content': '只回复OK两个字'}], max_tokens=10, timeout=90)
+              r = llm.chat([{'role': 'user', 'content': '只回复OK两个字'}], max_tokens=10, timeout=90, retries=1)
               print('文本调用 OK  耗时 %.1fs  回复=%r' % (time.time() - t0, (r or '')[:60]))
           except Exception as e:
               print('文本调用 FAIL 耗时 %.1fs  %s: %s' % (time.time() - t0, type(e).__name__, e))
@@ -102,7 +102,7 @@ jobs:
                   [{'role': 'user',
                     'content': '写一个关于秋日豆腐美食的短介绍，输出 JSON：'
                                '{"title": "...", "lead": "...", "sections": [{"h": "...", "p": "..."}]}'}],
-                  max_tokens=800, timeout=180)
+                  max_tokens=800, timeout=180, retries=1)
               print('JSON 调用 OK  耗时 %.1fs  keys=%s' % (time.time() - t0, list(j.keys())))
               print('  标题示例 =', repr(j.get('title', ''))[:80])
               body = json.dumps(j, ensure_ascii=False)
