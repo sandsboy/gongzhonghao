@@ -4,4 +4,7 @@ RAW https://models.github.ai/inference -> status 200
    body[:300] = OK
 
 RAW https://models.inference.ai.azure.com -> URLError: <urlopen error [Errno -2] Name or service not known>
-文本调用 FAIL 耗时 228.6s  RuntimeError: Cursor 生成失败[https://api.cursor.com/]: 创建代理 TimeoutError: The read operation timed out
+文本调用 OK  耗时 62.8s  回复='OK'
+JSON 调用 OK  耗时 62.1s  keys=['title', 'lead', 'sections']
+  标题示例 = '秋日豆腐：温润入味的时令之选'
+  总字符数 = 368
