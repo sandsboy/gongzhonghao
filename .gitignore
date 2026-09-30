@@ -10,3 +10,6 @@ raw_kp/
 raw_wx/
 run.log
 .DS_Store
+
+# 本机专用凭据（含 AppSecret），绝不入库
+config.local.json
