@@ -592,7 +592,7 @@ def split_paragraph(p, limit=MAX_CARD_CHARS):
     return out
 
 
-def build_article(article, account, date, date_cn, outdir, related):
+def build_article(article, account, date, date_cn, outdir, related, with_tail=False):
     cards = []  # (kind, img)
 
     # 用户要求（2026-09-22 起，长期有效）：全部卡片都要用「与文章相关的图片」当背景
@@ -651,9 +651,14 @@ def build_article(article, account, date, date_cn, outdir, related):
     if article.get("tips"):
         cards.append(("tips", card_tips(article, account, date_cn, next_relevant())))
     # 用户要求（2026-09-28，长期有效）：贴图不单独出金句卡——一张卡只放一句话、
-    # 无新增信息；收束金句保留在长图文文末。贴图收尾 = 划重点卡 + 尾卡。
-    cards.append(("end", card_end(article, account, date_cn, related,
-                                  next_relevant())))
+    # 无新增信息；收束金句保留在长图文文末。
+    # 用户要求（2026-09-30，长期有效）：**尾卡默认不再生成**。尾卡上的 @账号 和
+    # 「#话题标签」画在图片里**没有流量推荐效果**（只有文案里的 #标签 才被平台识别），
+    # 所以标签改为直接写进 post_text / payload 文案，图卡序列到「划重点」为止。
+    # 需要旧行为时用 --with-tail-card 打开。
+    if with_tail:
+        cards.append(("end", card_end(article, account, date_cn, related,
+                                      next_relevant())))
 
     total = len(cards)
     os.makedirs(outdir, exist_ok=True)
@@ -809,6 +814,9 @@ def main():
     ap.add_argument("--outdir", default=None)
     ap.add_argument("--no-index", action="store_true",
                     help="不生成总预览页 index.html")
+    ap.add_argument("--with-tail-card", action="store_true",
+                    help="生成尾卡（含 @账号 与 #标签）；默认不生成——图里的 #标签"
+                         "没有流量推荐，标签一律走文案")
     args = ap.parse_args()
 
     data = json.load(open(args.drafts, encoding="utf-8"))
@@ -830,7 +838,8 @@ def main():
         others = [x.get("title", "") for j, x in enumerate(articles, 1) if j != i]
         folder = "%d_%s" % (i, a.get("theme", "文章"))
         sub = os.path.join(base, folder)
-        paths = build_article(a, account, date, date_cn, sub, others)
+        paths = build_article(a, account, date, date_cn, sub, others,
+                              with_tail=args.with_tail_card)
         post = make_post_text(a, account, others)
         with open(os.path.join(sub, "post_text.txt"), "w", encoding="utf-8") as fh:
             fh.write(post)

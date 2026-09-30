@@ -206,18 +206,19 @@ def build_stickers_payload(article, drafts, base_url, stickers_root, index, date
         blocks.append({"type": "image", "url": url,
                        "alt": "%s 图卡 %s" % (group or "", os.path.basename(f))})
 
-    chapters = [{"type": "chapter", "title": "一图一句，往下翻",
+    # 用户要求（2026-09-30，长期有效）：
+    # ① 「一图一句，往下翻」这类章节标题 AI 味太重，贴图一律**不加章节标题**；
+    # ② 话题标签不再画图卡——图里写「#标签」平台不识别、拿不到流量推荐，
+    #    标签必须作为**文案段落**跟在图后面（尾卡已由 build_stickers 默认关闭）。
+    # 用户要求（2026-09-29，长期有效）：不出现「选题灵感来自…」来源说明。
+    if article.get("ending"):
+        blocks.append({"type": "paragraph", "content": article["ending"]})
+    if article.get("tags"):
+        blocks.append({"type": "paragraph", "content": " ".join(article["tags"])})
+
+    chapters = [{"type": "chapter", "title": "",
                  "blocks": blocks or [{"type": "paragraph",
                                        "content": "（未指定 --base-url，图片已跳过）"}]}]
-
-    tail_blocks = []
-    if article.get("ending"):
-        tail_blocks.append({"type": "paragraph", "content": article["ending"]})
-    # 用户要求（2026-09-29，长期有效）：不出现「选题灵感来自…」来源说明，
-    # 避免被平台判定为 AI 采集内容。原 source_line 段落已移除。
-    if article.get("tags"):
-        tail_blocks.append({"type": "paragraph", "content": " ".join(article["tags"])})
-    chapters.append({"type": "chapter", "title": "今日还有", "blocks": tail_blocks})
 
     payload = {
         "title": title,
