@@ -56,6 +56,10 @@ def clip(text, limit):
 # 2026-09-29 新增：言序提供一次性上传通道（get_upload_channel），上传后直接拿到公网直链，
 # 可完全替代自建静态站图床（尤其云端沙箱没有本地部署能力时）。用法见 --url-map。
 URL_MAP = {}
+# 云端（Actions / self-hosted runner）没有言序图床，也没法把本地图挂成公网 URL。
+# 开 --local-images 后，图片块直接写**本地相对路径**（相对项目根），
+# wechat_draft_push.read_image 会直接读磁盘上传微信，省掉图床这一环。
+LOCAL_IMAGES = False
 
 
 def _map_keys(src):
@@ -81,7 +85,8 @@ def url_of(src, base_url, date=""):
         if k in URL_MAP:
             return URL_MAP[k]
     if not base_url:
-        return None
+        # 本地图模式：原样返回相对路径（如 output/2026-09-30/images/01_x.jpg）
+        return src.replace("\\", "/") if LOCAL_IMAGES else None
     rel = src.replace("\\", "/")
     # 只保留 output/<date>/... 之后的部分
     m = re.search(r"output/\d{4}-\d{2}-\d{2}/(.+)$", rel)
@@ -182,7 +187,7 @@ def ascii_rel(src, stickers_num=None, date=""):
     return "%s/%s" % (date, rel) if date else rel
 
 
-def build_stickers_payload(article, drafts, base_url, stickers_root, index, date=""):
+def build_stickers_payload(article, drafts, base_url, stickers_root, index, date="", root=""):
     """贴图模式：图卡按顺序铺成一篇图文；标题/摘要取 post_text 的短标题与钩子。"""
     title, truncated = smart_title(article.get("wx_title") or article["title"])
     lead = article.get("lead") or []
@@ -201,6 +206,10 @@ def build_stickers_payload(article, drafts, base_url, stickers_root, index, date
                 break
         if not url and base_url:
             url = base_url.rstrip("/") + "/" + rel
+        if not url and LOCAL_IMAGES:
+            # 本地图模式：写成相对项目根的路径，供 read_image 直接读盘
+            url = (os.path.relpath(f, root).replace("\\", "/")
+                   if root else f.replace("\\", "/"))
         if not url:
             continue
         blocks.append({"type": "image", "url": url,
@@ -249,7 +258,13 @@ def main():
                     help="图片公网直链映射 JSON（{本地路径或文件名: url}）。给了就优先走映射，"
                          "此时不必再传 --base-url / --stage-dir；"
                          "云端用言序的 get_upload_channel 上传后，把返回的直链写进这个文件")
+    ap.add_argument("--local-images", action="store_true",
+                    help="图片块写本地相对路径（不转公网 URL）。云端/无图床环境用这个，"
+                         "配合 wechat_draft_push.py 直接读盘上传微信")
     args = ap.parse_args()
+
+    global LOCAL_IMAGES
+    LOCAL_IMAGES = args.local_images
 
     if args.url_map:
         with open(args.url_map, encoding="utf-8") as fh:
@@ -276,7 +291,7 @@ def main():
             payload, truncated = build_article_payload(article, drafts, args.base_url, date)
         else:
             payload, truncated = build_stickers_payload(
-                article, drafts, args.base_url, stickers_root, i, date)
+                article, drafts, args.base_url, stickers_root, i, date, root=root)
         if truncated:
             truncated_list.append((article["title"], payload["title"]))
         fn = "%s_%s_%d.json" % (date, args.mode, i + 1)
@@ -291,8 +306,10 @@ def main():
         print("图片: 走 --url-map 上传直链（%d 条）" % len(URL_MAP))
     elif args.base_url:
         print("图片: 已转公网 URL，前缀 " + args.base_url)
+    elif args.local_images:
+        print("图片: 本地相对路径模式（无图床，由推送脚本读盘上传）")
     else:
-        print("图片: 跳过（未指定 --base-url 或 --url-map）")
+        print("图片: 跳过（未指定 --base-url / --url-map / --local-images）")
     for fn, t, nc, ni in written:
         print("  %-34s 标题%2d字 章节%d 图%d | %s" % (fn, len(t), nc, ni, t))
     if truncated_list:

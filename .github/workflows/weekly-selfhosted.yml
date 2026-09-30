@@ -1,0 +1,155 @@
+name: 人民日报周更·全流程（云主机 runner）
+
+# 与 weekly.yml（GitHub 托管 runner，只备料）的区别：
+# 本工作流 runs-on: self-hosted —— job 跑在你自己的云主机上，出口 IP 固定，
+# 因此可以调微信官方接口取 token 并直接建草稿，**完全脱离本机电脑**。
+#
+# 启用前提（详见 docs/RUNNER_SETUP.md）：
+#   1. 一台带固定公网 IP 的云主机，装好 GitHub self-hosted runner 并注册到本仓库；
+#   2. 云主机公网 IP 已加入公众号后台「IP 白名单」（只此一个即可，不必再留本机 IP）；
+#   3. 仓库 Secrets：WECHAT_APPID / WECHAT_APPSECRET（+ LLM_* / IMAGE_* 图像通道）。
+# 本工作流启用后，请停用 weekly.yml 与本机周一 08:30 的主任务，避免两边各出一份。
+
+on:
+  schedule:
+    - cron: "30 0 * * 1"      # 周一 00:30 UTC = 北京时间 08:30
+  workflow_dispatch:
+    inputs:
+      run_date:
+        description: "运行日期 YYYY-MM-DD（留空=今天）"
+        required: false
+        default: ""
+      skip_fetch:
+        description: "跳过抓取与改写，只对已有产物补图并推送（1=跳过）"
+        required: false
+        default: "0"
+
+permissions:
+  contents: write
+
+jobs:
+  full:
+    runs-on: self-hosted
+    timeout-minutes: 120
+
+    env:
+      PYTHONIOENCODING: utf-8
+      PYTHONUTF8: "1"
+      TZ: Asia/Shanghai
+      RUN_DATE: ${{ github.event.inputs.run_date }}
+      SKIP_FETCH: ${{ github.event.inputs.skip_fetch }}
+      WANT_ARTICLES: "3"
+      WANT_STICKERS: "3"
+
+      # ── LLM 通道（与 weekly.yml 一致，谁配了用谁）──
+      LLM_API_BASE: ${{ secrets.LLM_API_BASE }}
+      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+      LLM_MODEL: ${{ secrets.LLM_MODEL }}
+      CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
+      CURSOR_API_BASE: ${{ secrets.CURSOR_API_BASE }}
+      CURSOR_MODEL: ${{ secrets.CURSOR_MODEL }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_MODEL: openai/gpt-4o-mini
+
+      # ── 图像通道：出封面与贴图背景。OpenAI 兼容的 /v1/images/generations ──
+      # 例：硅基流动 base=https://api.siliconflow.cn/v1 model=black-forest-labs/FLUX.1-schnell
+      IMAGE_API_BASE: ${{ secrets.IMAGE_API_BASE }}
+      IMAGE_API_KEY: ${{ secrets.IMAGE_API_KEY }}
+      IMAGE_MODEL: ${{ secrets.IMAGE_MODEL }}
+      IMAGE_SIZE: "1024x1024"
+
+      # ── 微信官方接口：云主机固定 IP 已在白名单里，所以这里能取到 token ──
+      WECHAT_APPID: ${{ secrets.WECHAT_APPID }}
+      WECHAT_APPSECRET: ${{ secrets.WECHAT_APPSECRET }}
+
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 装依赖
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install -r requirements.txt
+
+      - name: 算出运行日期
+        id: d
+        run: echo "date=${RUN_DATE:-$(date +%F)}" >> "$GITHUB_OUTPUT"
+
+      - name: 微信通道自检
+        continue-on-error: true
+        run: |
+          python3 scripts/wechat_draft_push.py --check
+          # 40164/61004 = 云主机 IP 不在白名单，去后台补上这个 IP 即可
+
+      - name: LLM 连通性自检
+        continue-on-error: true
+        run: |
+          python3 - <<'PY'
+          import sys
+          sys.path.insert(0, 'scripts')
+          import llm
+          ch = llm.pick_channel()
+          print('channel =', (ch[0] if ch else 'None'))
+          if not ch:
+              raise SystemExit('未配置任何 LLM 通道，将只出候选清单')
+          print('reply =', repr((llm.chat([{'role':'user','content':'只回复OK两个字'}], max_tokens=10, timeout=90) or ''))[:120])
+          PY
+
+      - name: 跑流水线（抓取→选题→改写→配图→压缩→HTML→图卡→自检）
+        id: build
+        continue-on-error: true
+        run: python3 scripts/pipeline.py 2>&1 | tee run.log
+
+      - name: 生成推送 payload（本地图，无需图床）
+        run: |
+          D=${{ steps.d.outputs.date }}
+          mkdir -p "wechat_payload/$D"
+          python3 scripts/build_yanxu_payload.py --drafts "drafts/$D.json" \
+            --mode article --local-images --out "wechat_payload/$D" || true
+          python3 scripts/build_yanxu_payload.py --drafts "drafts/$D-stickers.json" \
+            --mode stickers --local-images --out "wechat_payload/$D" || true
+          ls -la "wechat_payload/$D"
+
+      - name: 排版预览（存构件，供人工核对层级）
+        run: |
+          D=${{ steps.d.outputs.date }}
+          python3 scripts/build_wechat_preview.py --payload-dir "wechat_payload/$D" || true
+
+      - name: 推草稿箱（长图文 news + 贴图 newspic，全走微信官方接口）
+        id: push
+        run: |
+          D=${{ steps.d.outputs.date }}
+          python3 scripts/wechat_draft_push.py --payload-dir "wechat_payload/$D"
+
+      - name: 上传产物为构件
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-selfhosted-${{ github.run_number }}
+          path: |
+            output/**
+            drafts/**
+            wechat_payload/**
+          if-no-files-found: warn
+
+      - name: 回写仓库
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git rm -r --cached --ignore-unmatch "raw*" >/dev/null 2>&1 || true
+          rm -rf raw raw_ct raw_jkb raw_kp raw_wx
+          git add -A data output drafts 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "无变化，跳过提交"
+          else
+            git commit -m "chore: 第 $(date +%V) 周全流程回写"
+            git push
+          fi
+
+      - name: 失败时打印日志
+        if: steps.build.outcome == 'failure'
+        run: |
+          echo "::error::流水线失败，日志如下"
+          cat run.log
+          exit 1

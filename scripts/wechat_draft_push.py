@@ -119,6 +119,31 @@ def load_defaults():
     return author, source
 
 
+def read_image(src, payload_path=""):
+    """取图片字节：http(s) 走网络下载，其余当**本地文件**读。
+
+    云端（GitHub Actions / self-hosted runner）没有言序图床，payload 里的图片 url
+    会是本地相对路径（build_yanxu_payload --local-images 生成），这里直接读磁盘，
+    省掉「先传图床拿直链」这一环——封面和正文图都能直接上传微信。
+    """
+    s = (src or "").strip()
+    if s.startswith("http://") or s.startswith("https://"):
+        return http_get_bytes(s)
+    if not s:
+        raise ValueError("空图片路径")
+    cands = [s]
+    if not os.path.isabs(s):
+        cands.append(os.path.join(ROOT, s))
+        if payload_path:
+            # payload 在 <ROOT>/wechat_payload/<日期>/ 下，往上两级即项目根
+            cands.append(os.path.join(
+                os.path.dirname(os.path.dirname(os.path.abspath(payload_path))), s))
+    for c in cands:
+        if os.path.exists(c):
+            return open(c, "rb").read()
+    raise FileNotFoundError("找不到本地图片：%s" % s)
+
+
 def http_json(url, data=None, timeout=30):
     body = json.dumps(data, ensure_ascii=False).encode("utf-8") if data is not None else None
     req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
@@ -355,7 +380,7 @@ def push_sticker(payload_path, payload, token, dry_run=False, author="", source_
     image_list = []
     for u in urls[:20]:
         try:
-            data = http_get_bytes(u)
+            data = read_image(u, payload_path)
         except Exception as e:
             print("  图片下载失败，跳过：%s (%s)" % (u, e))
             continue
@@ -420,9 +445,9 @@ def push_one(payload_path, token, dry_run=False, author="", source_url="", stick
                     img_cache[u] = u
                     continue
                 try:
-                    data = http_get_bytes(u)
+                    data = read_image(u, payload_path)
                 except Exception as e:
-                    print("  正文图下载失败，跳过：%s (%s)" % (u, e))
+                    print("  正文图读取失败，跳过：%s (%s)" % (u, e))
                     continue
                 r = upload_body_img(token, data, os.path.basename(u) or "body.jpg")
                 if "url" in r:
@@ -437,7 +462,7 @@ def push_one(payload_path, token, dry_run=False, author="", source_url="", stick
     src = b""
     if cover_url and not dry_run:
         try:
-            src = http_get_bytes(cover_url)
+            src = read_image(cover_url, payload_path)
         except Exception:
             src = b""
     if not src and cover_local and os.path.exists(cover_local) and not dry_run:
@@ -448,8 +473,12 @@ def push_one(payload_path, token, dry_run=False, author="", source_url="", stick
             thumb = r["media_id"]
         else:
             print("  封面上传失败：%s %s %s" % (r.get("errcode"), r.get("errmsg"), hint(r.get("errcode"))))
+    elif dry_run:
+        # dry-run 不读盘也不上传，这里只报封面来源，避免误报「无封面」
+        print("  [dry-run] 封面源：%s"
+              % (cover_url or (cover_local if os.path.exists(cover_local) else "（未找到）")))
     else:
-        print("  没找到封面图，草稿将无封面")
+        print("  没找到封面图，草稿将无封面（draft/add 的 thumb_media_id 必填，会报 40007）")
 
     html = build_html(payload, token, img_cache)
     # author 上限 16 字符、title 上限 32 字符、digest 上限 128（按字符截断，中文算 1）
