@@ -1,6 +1,6 @@
-channel = openai / openai/gpt-4o-mini
+channel = cursor / composer-2
 RAW https://models.github.ai/inference -> status 200
    body[:300] = OK
 
 RAW https://models.inference.ai.azure.com -> URLError: <urlopen error [Errno -2] Name or service not known>
-文本调用 FAIL 耗时 15.2s  RuntimeError: OpenAI 兼容调用失败[https://models.github.ai/inference/openai/gpt-4o-mini]: JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+文本调用 FAIL 耗时 0.3s  RuntimeError: Cursor 生成失败[https://api.cursor.com/composer-2]: 创建代理 HTTP 400 {"error":{"code":"invalid_model","message":"Model 'composer-2' is not available or invalid."}}
