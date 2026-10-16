@@ -692,7 +692,6 @@ def make_post_text(article, account, related):
     if article.get("subtitle"):
         lines.append(article["subtitle"])
     lines.append("")
-    lines.append("👉 左滑看图，带你看懂门道👇")
     lead = article.get("lead", [])
     if lead:
         lines.append(lead[0])
