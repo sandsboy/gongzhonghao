@@ -22,6 +22,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
 import llm  # noqa: E402
+import title_playbook  # noqa: E402
 
 THEME_EMOJI = {
     "美食探店": "🍜",
@@ -91,6 +92,7 @@ def build_prompt(cand, mode, cfg):
 
     return (
         "你是公众号「%s」的资深编辑。账号定位：%s。文风：%s。\n\n"
+        "%s\n\n"
         "【标题公式】%s\n"
         "【小标题公式】%s\n"
         "【开头】%s\n"
@@ -113,6 +115,7 @@ def build_prompt(cand, mode, cfg):
         "其中 sections 必须正好 %d 个，tips 给 4-6 条，tags 给 6-9 个（带 # 号）。"
         % (
             acc.get("name", ""), acc.get("positioning", ""), acc.get("style", ""),
+            title_playbook.prompt_block(cand.get("best_theme") or ""),
             voice.get("title_formula", ""), voice.get("subtitle_formula", ""),
             voice.get("lead_hook", ""), voice.get("data_density", ""),
             voice.get("metaphor_style", ""), voice.get("practical_tips", ""),
@@ -148,6 +151,11 @@ def validate(art, cand, mode):
     ov = max_overlap(text, cand.get("body_head") or "")
     if ov >= 15:
         errs.append("与原文连续重合 %d 字（需 <15）" % ov)
+    src_t = cand.get("title") or ""
+    for field in ("wx_title", "title"):
+        ok, msg = title_playbook.title_ok(art.get(field) or "", src_t)
+        if not ok:
+            errs.append("标题侵权风险：%s（%s）" % (field, msg))
     return errs
 
 
@@ -172,7 +180,10 @@ def rewrite_one(cand, mode, cfg, channel, tries=3):
             continue
         errs = validate(art, cand, mode)
         if not errs:
-            return art
+            art = title_playbook.refine_titles(art, cand, channel, tries=2)
+            errs = validate(art, cand, mode)
+            if not errs:
+                return art
         last_errs = errs
         print("    ! 第 %d 版不合格：%s" % (attempt + 1, "；".join(errs)))
     print("    ! 放弃：%s" % "；".join(last_errs))

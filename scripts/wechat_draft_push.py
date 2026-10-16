@@ -224,15 +224,35 @@ def pick_local_image(payload_path, payload, prefer_cover=True):
 
 
 def find_any_image():
-    """任意找一张本地 jpg（给 --test 之类没有指定稿件的场景当封面用）。
+    """任意找一张本地图（给 --test 或 needs_images 降级稿当封面用）。
     draft/add 的 thumb_media_id 是必填，留空会报 40007 invalid media_id。"""
     for pattern in (os.path.join(ROOT, "output", "*", "images", "*.jpg"),
                     os.path.join(ROOT, "wechat_site", "*", "images", "*.jpg"),
-                    os.path.join(ROOT, "output", "*", "stickers", "*", "*.jpg")):
+                    os.path.join(ROOT, "output", "*", "stickers", "*", "*.jpg"),
+                    os.path.join(ROOT, "assets", "bg", "*.jpg"),
+                    os.path.join(ROOT, "assets", "bg", "*.png")):
         hits = sorted(glob.glob(pattern))
         if hits:
             return hits[-1]
     return ""
+
+
+def print_egress_hint():
+    """打印经当前代理（若有）探测到的出口 IP，便于对照公众号白名单。"""
+    proxy = (os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy") or "").strip()
+    if proxy:
+        print("HTTPS_PROXY 已设置（出口应对齐白名单里的代理 IP，而非 runner 本机 IP）")
+    else:
+        print("未设置 HTTPS_PROXY：托管 runner 直连微信常报 61004，见 docs/GITHUB_HOSTED_PUSH.md")
+    try:
+        req = urllib.request.Request("https://api.ipify.org?format=json",
+                                     headers={"User-Agent": "wechat-draft-push/check"})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            ip = json.loads(r.read().decode("utf-8")).get("ip", "")
+        if ip:
+            print("探测出口 IP：%s（白名单应包含此地址）" % ip)
+    except Exception as e:
+        print("出口 IP 探测跳过：%s" % e)
 
 
 # 正文排版样式（用户 2026-09-30 要求「要有段落感、分标题」而定）：
@@ -538,6 +558,7 @@ def main():
     print("token OK（有效期 %s 秒）" % r.get("expires_in"))
 
     if args.check:
+        print_egress_hint()
         # 顺带探一下草稿箱权限：count 接口失败通常就是没权限
         try:
             c = http_json(API + "/cgi-bin/draft/count?access_token=" + token)

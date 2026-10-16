@@ -1,0 +1,8 @@
+{
+  "wechat": {
+    "appid": "wxXXXXXXXXXXXXXXXX",
+    "appsecret": "在此填写 AppSecret（勿提交到 Git）",
+    "default_author": "吃喝玩乐GOO",
+    "default_source_url": ""
+  }
+}

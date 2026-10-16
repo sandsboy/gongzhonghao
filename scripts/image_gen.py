@@ -1,12 +1,11 @@
 # -*- coding: utf-8 -*-
 """
-可选配图：走 OpenAI 兼容的 /images/generations。
+可选配图：
+  1) OpenAI 兼容 /images/generations（IMAGE_API_*）
+  2) 未配 IMAGE 但配了 CURSOR_API_KEY 时，走 Pollinations 免密钥 HTTP 出图
+     （Cursor Cloud Agents API 无图像接口；与「只用 Cursor 写稿」同一套 Secrets 即可配图）
 
-没配图像通道时本模块直接返回 0，流水线照常产出（HTML/图卡会回退通用背景，
-并在 manifest 里标 needs_images=true，由本机补图后再推草稿）。
-
-通道：IMAGE_API_BASE / IMAGE_API_KEY / IMAGE_MODEL；
-IMAGE_API_BASE 留空时复用 LLM_API_BASE（多数中转是同一入口）。
+生成后统一 image_post 裁剪，再写回 drafts/*.json。
 """
 import base64
 import json
@@ -14,28 +13,37 @@ import os
 import re
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
+from image_post import process_file  # noqa: E402
+
 IMAGE_SIZE = os.environ.get("IMAGE_SIZE", "1024x1024")
+NO_TEXT_RULE = (
+    "Strictly no text, no letters, no numbers, no watermark, no logo, "
+    "no caption, no words 'AI' or '人工智能' anywhere in the image."
+)
 
 
 def pick_channel():
     base = (os.environ.get("IMAGE_API_BASE") or "").strip()
     key = (os.environ.get("IMAGE_API_KEY") or "").strip()
-    # 默认不复用文本端点：多数 LLM 中转不支持 /images/generations，
-    # 复用只会刷出一堆 404/400 还浪费额度。确实同一个入口时显式开 IMAGE_REUSE_LLM=1。
-    if not (base and key):
-        if os.environ.get("IMAGE_REUSE_LLM") == "1":
+    if os.environ.get("IMAGE_REUSE_LLM") == "1":
+        if not (base and key):
             base = (os.environ.get("LLM_API_BASE") or "").strip()
             key = (os.environ.get("LLM_API_KEY") or "").strip()
-    if not (base and key):
-        return None
-    return (base.rstrip("/"), key,
-            (os.environ.get("IMAGE_MODEL") or "dall-e-3").strip())
+    if base and key:
+        return ("openai", base.rstrip("/"), key,
+                (os.environ.get("IMAGE_MODEL") or "dall-e-3").strip())
+    if (os.environ.get("CURSOR_API_KEY") or "").strip():
+        if os.environ.get("IMAGE_DISABLE_POLLINATIONS") == "1":
+            return None
+        return ("pollinations", "", "", "")
+    return None
 
 
 def slug(text, idx):
@@ -43,7 +51,21 @@ def slug(text, idx):
     return "%02d_%s" % (idx, s or "img")
 
 
-def generate(prompt, out_path, channel, timeout=180, retries=2):
+def build_prompt(article, cfg, kind="cover"):
+    st = cfg.get("image_style", {})
+    ref = st.get("reference", "")
+    style = st.get("prompt_style", "")
+    title = article.get("title") or ""
+    caption = ""
+    imgs = article.get("images") or []
+    if imgs and isinstance(imgs[0], dict):
+        caption = imgs[0].get("caption") or ""
+    scene = (caption or title)[:80]
+    layout = "vertical portrait composition" if kind == "bg" else "horizontal 4:3 documentary photo"
+    return "%s. %s. Scene: %s. %s. %s" % (style, ref, scene, layout, NO_TEXT_RULE)
+
+
+def generate_openai(prompt, out_path, channel, timeout=180, retries=2):
     base, key, model = channel
     url = base + "/images/generations"
     payload = {"model": model, "prompt": prompt, "n": 1, "size": IMAGE_SIZE}
@@ -83,26 +105,56 @@ def generate(prompt, out_path, channel, timeout=180, retries=2):
     return None
 
 
-def build_prompt(article, cfg, kind="cover"):
-    st = cfg.get("image_style", {})
-    ref = st.get("reference", "")
-    style = st.get("prompt_style", "")
-    title = article.get("title") or ""
-    caption = ""
-    imgs = article.get("images") or []
-    if imgs and isinstance(imgs[0], dict):
-        caption = imgs[0].get("caption") or ""
-    return "%s。%s。画面内容：%s。要求：%s" % (
-        style, ref, (caption or title)[:60],
-        "竖构图，主体突出，不要文字" if kind == "bg" else "写实摄影质感，不要出现错字")
+def generate_pollinations(prompt, out_path, kind="cover", timeout=120, retries=2):
+    """Pollinations 免密钥；配合 CURSOR_API_KEY 场景在 Actions 里自动启用。"""
+    w, h = (1080, 1440) if kind == "bg" else (1200, 900)
+    q = urllib.parse.quote(prompt[:900], safe="")
+    url = "https://image.pollinations.ai/prompt/%s?width=%d&height=%d&nologo=true&seed=%d" % (
+        q, w, h, abs(hash(prompt)) % 99999)
+    last = ""
+    for attempt in range(retries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "rmrb-picker-cloud/1.0"})
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                raw = resp.read()
+            if len(raw) < 5000:
+                raise RuntimeError("响应过小，可能不是图片")
+            os.makedirs(os.path.dirname(out_path), exist_ok=True)
+            with open(out_path, "wb") as fh:
+                fh.write(raw)
+            return out_path
+        except Exception as e:
+            last = "%s: %s" % (type(e).__name__, e)
+            import time
+            time.sleep(8)
+    print("  ✗ Pollinations 配图失败 %s" % last)
+    return None
+
+
+def generate(prompt, out_path, channel, kind="cover"):
+    name = channel[0]
+    if name == "openai":
+        got = generate_openai(prompt, out_path, channel)
+    elif name == "pollinations":
+        got = generate_pollinations(prompt, out_path, kind=kind)
+    else:
+        return None
+    if not got:
+        return None
+    try:
+        jpg = process_file(got, kind="sticker_bg" if kind == "bg" else "cover")
+        return jpg
+    except Exception as e:
+        print("  ✗ 裁剪失败 %s" % e)
+        return got if os.path.exists(got) else None
 
 
 def run_for_drafts(date, cfg, bg_per_article=3):
-    """给本期所有草稿配图，返回生成张数。"""
     ch = pick_channel()
     if not ch:
-        print("未配置图像通道（IMAGE_API_*），跳过配图")
+        print("未配置图像通道（IMAGE_API_* 或 CURSOR_API_KEY 配图）")
         return 0
+    print("配图通道：%s" % ch[0])
 
     imgdir = os.path.join(ROOT, "output", date, "images")
     os.makedirs(imgdir, exist_ok=True)
@@ -115,19 +167,20 @@ def run_for_drafts(date, cfg, bg_per_article=3):
             doc = json.load(fh)
         for i, art in enumerate(doc.get("articles", []), 1):
             base = slug(art.get("title", ""), i)
-            # 主图（长图文正文图 / 贴图封面）
-            fp = os.path.join(imgdir, base + ".png")
-            if generate(build_prompt(art, cfg, "cover"), fp, ch):
-                art["images"] = [{"src": os.path.relpath(fp, ROOT).replace("\\", "/"),
-                                  "caption": (art.get("title") or "")[:40]}]
+            tmp = os.path.join(imgdir, base + "_dl.png")
+            rel = lambda path: os.path.relpath(path, ROOT).replace("\\", "/")
+            jpg = generate(build_prompt(art, cfg, "cover"), tmp, ch, kind="cover")
+            if jpg:
+                art["images"] = [{"src": rel(jpg),
+                                  "caption": (art.get("wx_title") or art.get("title") or "")[:40]}]
                 made += 1
             if is_sticker:
                 bgs = []
                 for j in range(1, bg_per_article + 1):
-                    bp = os.path.join(imgdir, "%s%d.png" % (base, j))
-                    if generate(build_prompt(art, cfg, "bg"), bp, ch):
-                        bgs.append({"src": os.path.relpath(bp, ROOT).replace("\\", "/"),
-                                    "caption": ""})
+                    bp = os.path.join(imgdir, "%s%d_dl.png" % (base, j))
+                    bjpg = generate(build_prompt(art, cfg, "bg"), bp, ch, kind="bg")
+                    if bjpg:
+                        bgs.append({"src": rel(bjpg), "caption": ""})
                         made += 1
                 art["bg_images"] = bgs
         with open(p, "w", encoding="utf-8") as fh:

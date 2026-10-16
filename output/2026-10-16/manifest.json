@@ -1,0 +1,21 @@
+{
+  "date": "2026-10-16",
+  "generated_at": "2026-10-16 10:38:30",
+  "articles": 3,
+  "stickers": 1,
+  "images": 7,
+  "needs_images": false,
+  "llm": {
+    "name": "cursor",
+    "model": ""
+  },
+  "degraded": [],
+  "artifacts": {
+    "html_index": "output/2026-10-16/index.html",
+    "stickers_index": "output/2026-10-16/stickers/index.html",
+    "drafts": [
+      "drafts/2026-10-16.json",
+      "drafts/2026-10-16-stickers.json"
+    ]
+  }
+}
