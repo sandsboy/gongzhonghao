@@ -2,9 +2,8 @@
 """
 云端流水线总入口：抓取 → 合并 → 选题 → 改写 → 配图 → 渲染 → 出产物清单。
 
-与本地流水线的分工：
-  - 云端：做到「成稿 + HTML + 图卡」，推送因公众号接口限制仍回本机
-  - 本机：取回 output/<日期>/ → 发布图床 → 出言序 payload → 建稿/推草稿
+GitHub Actions 定时任务：抓取高分选题 → 改写 → 配图 → 排版 HTML/图卡 → 回写仓库。
+人工发布：打开 output/<日期>/ 下 HTML，全选复制到公众号编辑器即可。
 
 每一步都容错：单源抓取失败不影响其它源；没有 LLM 通道就只出候选清单（降级不假成功）。
 """
@@ -204,9 +203,9 @@ def main():
     # ---- 5. 重叠自检（不通过只告警，产物照出）----
     log("\n[5/7] 重合自检")
     ok, out = run(["scripts/_overlap_check.py", "--date", date], timeout=300)
-    log("    " + ("PASS" if ok else "FAIL：存在 ≥15 字连续重合，本机推送前需修正"))
+    log("    " + ("PASS" if ok else "FAIL：存在 ≥15 字连续重合，发布前建议改稿"))
     if not ok:
-        degraded.append("重合自检未通过（本机推送前需改稿）")
+        degraded.append("重合自检未通过（发布前建议改稿）")
 
     # ---- 6. 去重回写 ----
     log("\n[6/7] 回写去重历史")
@@ -225,12 +224,13 @@ def main():
     except Exception as e:
         log("    回写失败：%s" % e)
 
-    # ---- 7. 产物清单 ----
-    log("\n[7/7] 写产物清单")
+    # ---- 7. 产物清单 + 仓库索引 ----
+    log("\n[7/7] 写产物清单与 LATEST.md")
     needs_images = (n_img == 0)
     write_manifest(date, n_art, n_stk, n_img, needs_images,
                    {"name": channel[0], "model": channel[3]}, degraded)
     write_summary(date, n_art, n_stk, n_img, merge_count(date), degraded)
+    step("更新 LATEST.md", ["scripts/update_latest_index.py", "--date", date], timeout=60, tail=2)
     log("\n完成：长图文 %s 篇 + 贴图 %s 篇，图片 %s 张" % (n_art, n_stk, n_img))
     if degraded:
         log("降级说明：")
@@ -294,11 +294,11 @@ def write_summary(date, n_art, n_stk, n_img, n_cand, degraded):
             lines.append("  · [%s] %s" % (a.get("theme", ""), a.get("title", "")))
     if degraded:
         lines.append("")
-        lines.append("【待本机处理】")
+        lines.append("【备注】")
         for d in degraded:
             lines.append("  - " + d)
     lines.append("")
-    lines.append("产物在 Actions 构件 weekly-<日期> 里，或在仓库 output/%s/ 下。" % date)
+    lines.append("复制发布：仓库根目录 LATEST.md → output/%s/ 下各篇 HTML。" % date)
     txt = "\n".join(lines)
     with open(os.path.join(outdir, "run_summary.txt"), "w", encoding="utf-8") as fh:
         fh.write(txt)

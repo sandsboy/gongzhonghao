@@ -1,10 +1,8 @@
-name: 人民日报周更·云端备料
+name: 人民日报周更·成稿入库
 
 on:
-  # 周一 00:30 UTC = 北京时间 08:30（GitHub 的 cron 一律用 UTC）
-  # 备料 + 可选推送：配置 WECHAT_APPID/WECHAT_APPSECRET 后自动推草稿箱（官方接口，不经言序）。
-  # 托管 runner 出口 IP 动态 → 需另配 WECHAT_HTTPS_PROXY（静态出口代理），详见 docs/GITHUB_HOSTED_PUSH.md
-  # 或改用 .github/workflows/weekly-selfhosted.yml（固定 IP 云主机 runner，无需代理）。
+  # 周一 00:30 UTC = 北京时间 08:30
+  # 抓取高分选题 → 改写 → 配图 → 排版 HTML/图卡 → 提交到本仓库（LATEST.md + output/ + drafts/）
   schedule:
     - cron: "30 0 * * 1"
   workflow_dispatch:
@@ -13,14 +11,10 @@ on:
         description: "运行日期 YYYY-MM-DD（留空=今天）"
         required: false
         default: ""
-      skip_push:
-        description: "1=只备料不推草稿箱"
-        required: false
-        default: "0"
 
 permissions:
-  contents: write   # 回写 data/（跨周去重）与 output/
-  models: read      # 免费用 GitHub Models（若走 GITHUB_TOKEN 通道）
+  contents: write
+  models: read
 
 jobs:
   build:
@@ -32,43 +26,28 @@ jobs:
       PYTHONUTF8: "1"
       TZ: Asia/Shanghai
       RUN_DATE: ${{ github.event.inputs.run_date }}
-      SKIP_PUSH: ${{ github.event.inputs.skip_push }}
       WANT_ARTICLES: "3"
       WANT_STICKERS: "3"
 
-      # ── LLM 通道（三选一，谁配了用谁；都不配就只出候选清单）──
-      # 1) 任意 OpenAI 兼容 /chat/completions 端点（DeepSeek / 通义 / Kimi / Cursor 中转 都填这一组）
       LLM_API_BASE: ${{ secrets.LLM_API_BASE }}
       LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
       LLM_MODEL: ${{ secrets.LLM_MODEL }}
-      # 2) Cursor Cloud Agents API（异步代理，非对话接口！base 固定 https://api.cursor.com，
-      #    Basic 认证，POST /v1/agents 创建并跑首轮 → 轮询 run 取 result）。result 可能返回摘要，
-      #    若长文生成不完整，请改用下面第 3 档 GitHub Models（真正的 chat completions，更稳）。
       CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
       CURSOR_API_BASE: ${{ secrets.CURSOR_API_BASE }}
       CURSOR_MODEL: ${{ secrets.CURSOR_MODEL }}
-      # 3) GitHub Models：OpenAI 兼容 chat completions，不需要 secret，靠上面的 permissions.models: read
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GH_MODEL: openai/gpt-4o-mini
 
-      # ── 图像通道（可选；不配就跳过配图，标记待本机补）──
       IMAGE_API_BASE: ${{ secrets.IMAGE_API_BASE }}
       IMAGE_API_KEY: ${{ secrets.IMAGE_API_KEY }}
       IMAGE_MODEL: ${{ secrets.IMAGE_MODEL }}
       IMAGE_SIZE: "1024x1024"
 
-      # ── 邮件通知 ──
       SMTP_HOST: smtp.qq.com
       SMTP_PORT: "465"
       SMTP_USER: ${{ secrets.SMTP_USER }}
       SMTP_PASS: ${{ secrets.SMTP_PASS }}
       MAIL_TO: ${{ secrets.MAIL_TO }}
-
-      # ── 微信草稿箱（配齐 WECHAT_* 且 skip_push≠1 时在 job 末尾推送）──
-      WECHAT_APPID: ${{ secrets.WECHAT_APPID }}
-      WECHAT_APPSECRET: ${{ secrets.WECHAT_APPSECRET }}
-      HTTPS_PROXY: ${{ secrets.WECHAT_HTTPS_PROXY }}
-      HTTP_PROXY: ${{ secrets.WECHAT_HTTPS_PROXY }}
 
     steps:
       - name: 检出仓库
@@ -85,10 +64,6 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq fonts-noto-cjk
 
-      - name: 算出运行日期
-        id: d
-        run: echo "date=${RUN_DATE:-$(date +%F)}" >> "$GITHUB_OUTPUT"
-
       - name: LLM 连通性自检
         continue-on-error: true
         run: |
@@ -104,33 +79,10 @@ jobs:
           print('reply =', repr((reply or ''))[:150])
           PY
 
-      - name: 跑流水线
+      - name: 跑流水线（抓取→选题→改写→配图→HTML→图卡→LATEST.md）
         id: build
         continue-on-error: true
         run: python scripts/pipeline.py 2>&1 | tee run.log
-
-      - name: 微信通道自检
-        if: env.WECHAT_APPID != '' && env.WECHAT_APPSECRET != '' && env.SKIP_PUSH != '1'
-        continue-on-error: true
-        run: python scripts/wechat_draft_push.py --check
-
-      - name: 生成推送 payload
-        if: env.WECHAT_APPID != '' && env.WECHAT_APPSECRET != '' && env.SKIP_PUSH != '1'
-        run: |
-          D=${{ steps.d.outputs.date }}
-          mkdir -p "wechat_payload/$D"
-          python scripts/build_yanxu_payload.py --drafts "drafts/$D.json" \
-            --mode article --local-images --out "wechat_payload/$D" || true
-          python scripts/build_yanxu_payload.py --drafts "drafts/$D-stickers.json" \
-            --mode stickers --local-images --out "wechat_payload/$D" || true
-          ls -la "wechat_payload/$D" || true
-
-      - name: 推草稿箱（长图文 + 贴图，官方接口）
-        id: push
-        if: env.WECHAT_APPID != '' && env.WECHAT_APPSECRET != '' && env.SKIP_PUSH != '1'
-        run: |
-          D=${{ steps.d.outputs.date }}
-          python scripts/wechat_draft_push.py --payload-dir "wechat_payload/$D"
 
       - name: 发邮件
         if: always()
@@ -144,22 +96,21 @@ jobs:
           path: |
             output/**
             drafts/**
-            wechat_payload/**
+            LATEST.md
           if-no-files-found: warn
 
-      - name: 回写历史（跨周去重靠它）
+      - name: 回写仓库
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          # 抓包原始数据不入库，避免仓库膨胀
           git rm -r --cached --ignore-unmatch "raw*" >/dev/null 2>&1 || true
           rm -rf raw raw_ct raw_jkb raw_kp raw_wx
-          git add -A data output drafts 2>/dev/null || true
+          git add -A data output drafts LATEST.md 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "无变化，跳过提交"
           else
-            git commit -m "chore: 第 $(date +%V) 周备料回写"
+            git commit -m "chore: 第 $(date +%V) 周成稿入库"
             git push
           fi
 

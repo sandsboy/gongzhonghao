@@ -1,5 +1,7 @@
 name: 人民日报周更·全流程（云主机 runner）
 
+# 【遗留】主流程已改为 weekly.yml 仅成稿入库，不再推公众号草稿。若无 self-hosted 需求可忽略本文件。
+
 # 与 weekly.yml（GitHub 托管 runner，只备料）的区别：
 # 本工作流 runs-on: self-hosted —— job 跑在你自己的云主机上，出口 IP 固定，
 # 因此可以调微信官方接口取 token 并直接建草稿，**完全脱离本机电脑**。

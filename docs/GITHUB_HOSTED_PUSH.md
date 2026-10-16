@@ -1,5 +1,9 @@
 # GitHub 托管 runner 推公众号草稿箱
 
+> **非主流程**：当前产品目标为 Actions 定时 **成稿入库**（见 README），不再依赖推草稿箱。下文仅供仍想用官方接口推送时参考。
+
+# GitHub 托管 runner 推公众号草稿箱（可选）
+
 托管 runner（`ubuntu-latest`）出口 IP 是动态的，**不能**填进公众号白名单。要在 Actions 里完成推送，需要：
 
 1. 仓库 Secrets：`WECHAT_APPID`、`WECHAT_APPSECRET`
