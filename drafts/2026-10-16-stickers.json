@@ -75,8 +75,26 @@
         "page": "第20版：副刊",
         "url": "http://paper.people.com.cn/rmrb/pc/content/202610/16/content_30186041.html"
       },
-      "images": [],
-      "bg_images": [],
+      "images": [
+        {
+          "src": "output/2026-10-16/images/01_20版副刊外3股气什刹海_dl.jpg",
+          "caption": "3股气养出来的城市胃，藏在菜市场"
+        }
+      ],
+      "bg_images": [
+        {
+          "src": "output/2026-10-16/images/01_20版副刊外3股气什刹海1_dl.jpg",
+          "caption": ""
+        },
+        {
+          "src": "output/2026-10-16/images/01_20版副刊外3股气什刹海2_dl.jpg",
+          "caption": ""
+        },
+        {
+          "src": "output/2026-10-16/images/01_20版副刊外3股气什刹海3_dl.jpg",
+          "caption": ""
+        }
+      ],
       "post_text_title": "3股气养出来的城市胃，藏在菜市场"
     }
   ]

@@ -185,8 +185,8 @@ def main():
         n_img = image_gen.run_for_drafts(date, cfg, bg_per_article=3)
         log("    生成 %s 张图" % n_img)
     else:
-        degraded.append("未配置图像通道（IMAGE_API_*），长图文配图与贴图封面待本机补")
-        log("    !! 无图像通道，跳过")
+        degraded.append("未配置配图（IMAGE_API_* 或 CURSOR_API_KEY 自动 Pollinations）")
+        log("    !! 无配图通道，跳过")
 
     if n_img:
         step("压缩图片", ["scripts/compress_images.py", "--date", date], timeout=900, tail=3)

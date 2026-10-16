@@ -3,15 +3,13 @@
   "generated_at": "2026-10-16 10:38:30",
   "articles": 3,
   "stickers": 1,
-  "images": 0,
-  "needs_images": true,
+  "images": 7,
+  "needs_images": false,
   "llm": {
     "name": "cursor",
     "model": ""
   },
-  "degraded": [
-    "未配置图像通道（IMAGE_API_*），长图文配图与贴图封面待本机补"
-  ],
+  "degraded": [],
   "artifacts": {
     "html_index": "output/2026-10-16/index.html",
     "stickers_index": "output/2026-10-16/stickers/index.html",

@@ -35,7 +35,8 @@ GitHub Actions **定时**跑一条流水线：从多源抓取素材 → 按**选
 
 | Secret | 说明 |
 |--------|------|
-| `IMAGE_API_*` | 配图；不配则 `needs_images: true`，HTML 里留配图占位 |
+| `IMAGE_API_*` | 配图（OpenAI 兼容 `/images/generations`） |
+| `CURSOR_API_KEY` | 已配且未配 `IMAGE_API_*` 时，自动用 Pollinations 出图 + 裁剪（Cursor 无图像 REST API） |
 | `SMTP_*` / `MAIL_TO` | 跑完邮件摘要 |
 
 ---

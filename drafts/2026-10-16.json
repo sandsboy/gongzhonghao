@@ -93,7 +93,12 @@
         "page": "第18版：新农村",
         "url": "http://paper.people.com.cn/rmrb/pc/content/202610/16/content_30186032.html"
       },
-      "images": []
+      "images": [
+        {
+          "src": "output/2026-10-16/images/01_9500亿休闲农业账吉林_dl.jpg",
+          "caption": "9500亿背后，乡村大集越逛越上头"
+        }
+      ]
     },
     {
       "theme": "美食探店",
@@ -178,7 +183,12 @@
         "page": "第18版：新农村",
         "url": "http://paper.people.com.cn/rmrb/pc/content/202610/16/content_30186033.html"
       },
-      "images": []
+      "images": [
+        {
+          "src": "output/2026-10-16/images/02_3万家店没招牌嵊州小笼包_dl.jpg",
+          "caption": "嵊州小笼包：3万家隐姓，70万破局"
+        }
+      ]
     },
     {
       "theme": "知识大学",
@@ -263,7 +273,12 @@
         "page": "第15版：社会",
         "url": "http://paper.people.com.cn/rmrb/pc/content/202610/16/content_30186022.html"
       },
-      "images": []
+      "images": [
+        {
+          "src": "output/2026-10-16/images/03_每天30分钟快走银发族把_dl.jpg",
+          "caption": "30分钟快走，银发族筑健康防线"
+        }
+      ]
     }
   ]
 }
