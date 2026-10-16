@@ -2,22 +2,21 @@ name: 人民日报周更·云端备料
 
 on:
   # 周一 00:30 UTC = 北京时间 08:30（GitHub 的 cron 一律用 UTC）
-  # 分工（2026-09-30 定稿）：云端只做「备料」——产出 drafts/output，**不推送**。
-  #   原因：言序凭据托管在本机客户端取不到；微信官方接口取 token 强制 IP 白名单，
-  #   而 Actions 是动态 IP。所以最后一步必须回本机。
-  #   链路：云端出稿 → 本机 git pull + finalize_local.py 搬回 → ImageGen 补图 →
-  #   长图文走 wechat_draft_push.py（官方接口）/ 贴图走言序 MCP → 进草稿箱。
-  # 幂等状态互不相通：本机读 state/weekly_state.json，云端读 data/seen_topics.json（跨周去重）。
-  #   因此本机主任务开工时会先 git pull 复用云端当天产物，有则跳过抓取/改写，避免两边各出一份。
+  # 备料 + 可选推送：配置 WECHAT_APPID/WECHAT_APPSECRET 后自动推草稿箱（官方接口，不经言序）。
+  # 托管 runner 出口 IP 动态 → 需另配 WECHAT_HTTPS_PROXY（静态出口代理），详见 docs/GITHUB_HOSTED_PUSH.md
+  # 或改用 .github/workflows/weekly-selfhosted.yml（固定 IP 云主机 runner，无需代理）。
   schedule:
     - cron: "30 0 * * 1"
-  # 允许在网页上手动点一下就跑，方便验收和临时补跑
   workflow_dispatch:
     inputs:
       run_date:
         description: "运行日期 YYYY-MM-DD（留空=今天）"
         required: false
         default: ""
+      skip_push:
+        description: "1=只备料不推草稿箱"
+        required: false
+        default: "0"
 
 permissions:
   contents: write   # 回写 data/（跨周去重）与 output/
@@ -33,6 +32,7 @@ jobs:
       PYTHONUTF8: "1"
       TZ: Asia/Shanghai
       RUN_DATE: ${{ github.event.inputs.run_date }}
+      SKIP_PUSH: ${{ github.event.inputs.skip_push }}
       WANT_ARTICLES: "3"
       WANT_STICKERS: "3"
 
@@ -64,6 +64,12 @@ jobs:
       SMTP_PASS: ${{ secrets.SMTP_PASS }}
       MAIL_TO: ${{ secrets.MAIL_TO }}
 
+      # ── 微信草稿箱（配齐 WECHAT_* 且 skip_push≠1 时在 job 末尾推送）──
+      WECHAT_APPID: ${{ secrets.WECHAT_APPID }}
+      WECHAT_APPSECRET: ${{ secrets.WECHAT_APPSECRET }}
+      HTTPS_PROXY: ${{ secrets.WECHAT_HTTPS_PROXY }}
+      HTTP_PROXY: ${{ secrets.WECHAT_HTTPS_PROXY }}
+
     steps:
       - name: 检出仓库
         uses: actions/checkout@v4
@@ -73,8 +79,15 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: 装依赖
-        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+      - name: 装依赖与中文字体（贴图图卡）
+        run: |
+          python -m pip install --upgrade pip && pip install -r requirements.txt
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+
+      - name: 算出运行日期
+        id: d
+        run: echo "date=${RUN_DATE:-$(date +%F)}" >> "$GITHUB_OUTPUT"
 
       - name: LLM 连通性自检
         continue-on-error: true
@@ -96,6 +109,29 @@ jobs:
         continue-on-error: true
         run: python scripts/pipeline.py 2>&1 | tee run.log
 
+      - name: 微信通道自检
+        if: env.WECHAT_APPID != '' && env.WECHAT_APPSECRET != '' && env.SKIP_PUSH != '1'
+        continue-on-error: true
+        run: python scripts/wechat_draft_push.py --check
+
+      - name: 生成推送 payload
+        if: env.WECHAT_APPID != '' && env.WECHAT_APPSECRET != '' && env.SKIP_PUSH != '1'
+        run: |
+          D=${{ steps.d.outputs.date }}
+          mkdir -p "wechat_payload/$D"
+          python scripts/build_yanxu_payload.py --drafts "drafts/$D.json" \
+            --mode article --local-images --out "wechat_payload/$D" || true
+          python scripts/build_yanxu_payload.py --drafts "drafts/$D-stickers.json" \
+            --mode stickers --local-images --out "wechat_payload/$D" || true
+          ls -la "wechat_payload/$D" || true
+
+      - name: 推草稿箱（长图文 + 贴图，官方接口）
+        id: push
+        if: env.WECHAT_APPID != '' && env.WECHAT_APPSECRET != '' && env.SKIP_PUSH != '1'
+        run: |
+          D=${{ steps.d.outputs.date }}
+          python scripts/wechat_draft_push.py --payload-dir "wechat_payload/$D"
+
       - name: 发邮件
         if: always()
         run: python send_report.py
@@ -108,6 +144,7 @@ jobs:
           path: |
             output/**
             drafts/**
+            wechat_payload/**
           if-no-files-found: warn
 
       - name: 回写历史（跨周去重靠它）
