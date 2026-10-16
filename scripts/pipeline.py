@@ -146,6 +146,8 @@ def main():
         degraded.append("素材凑不满：长图文 %s/%s，贴图 %s/%s（按规则少写，不硬凑）"
                         % (na, want_articles, ns, want_stickers))
 
+    step("标题技法学习", ["scripts/title_playbook.py", "--harvest", date], timeout=180, tail=3)
+
     # ---- 2. 改写 ----
     log("\n[2/7] 改写（LLM）")
     channel = llm.pick_channel()
