@@ -13,3 +13,4 @@ run.log
 
 # 本机专用凭据（含 AppSecret），绝不入库
 config.local.json
+run_summary.txt

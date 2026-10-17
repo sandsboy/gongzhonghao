@@ -1,15 +1,17 @@
 {
   "date": "2026-10-16",
-  "generated_at": "2026-10-16 10:38:30",
+  "generated_at": "2026-10-16 19:09:10",
   "articles": 3,
-  "stickers": 1,
-  "images": 7,
+  "stickers": 3,
+  "images": 21,
   "needs_images": false,
   "llm": {
-    "name": "cursor",
-    "model": ""
+    "name": "本机",
+    "model": "manual"
   },
-  "degraded": [],
+  "degraded": [
+    "本机成稿同步：10-14~10-16 窗口选题，言序已推草稿箱"
+  ],
   "artifacts": {
     "html_index": "output/2026-10-16/index.html",
     "stickers_index": "output/2026-10-16/stickers/index.html",
