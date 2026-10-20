@@ -26,6 +26,15 @@ import sys
 
 from PIL import Image
 
+# 2026-10-19 起：ImageGen 出的图右下角带「AI生成」水印，转 JPEG 前先裁掉底部一条
+# （strip_ai_watermark.crop_watermark），免得排版里露出水印。
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    from strip_ai_watermark import crop_watermark
+except Exception:  # 脚本被单独拷走时也不该炸，退化成不裁
+    def crop_watermark(img, ratio=0.085, min_cut=40):
+        return img
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -112,6 +121,7 @@ def main():
                 img = Image.open(p)
                 if img.mode != "RGB":
                     img = img.convert("RGB")
+                img = crop_watermark(img)
                 img.save(jpg_path, quality=88, optimize=True)
                 before_kb = os.path.getsize(p) // 1024
                 shutil.move(p, os.path.join(bakdir, os.path.basename(p)))

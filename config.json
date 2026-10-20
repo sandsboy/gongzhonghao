@@ -21,7 +21,12 @@
       "note": "周更执行时点（ISO weekday，1=周一）。check_due.py 据此判断本周该不该跑：过了这个点且本周没跑过 = DUE（含关机错过后的补跑）"
     },
     "articles_per_mode": 3,
-    "min_score_to_write": 6
+    "min_score_to_write": 6,
+    "ad": {
+      "enabled": true,
+      "slot_every_sections": 2,
+      "note": "广告由**微信流量主自动插入正文**，我们不手动插（用户 2026-10-19 澄清）。自动插入只发生在图文消息（article_type=news、有真实文字段落）上；整篇图片拼接/图片消息 newspic 没有文字节点，广告插不进去。所以文章模式的硬指标：段数≥12、单段≤120 字、字数≥1200、图片≤3 张、小节≥4——渲染后必须跑 scripts/check_article_quality.py，FAIL 就不许推送。build_html 埋的 <!-- AD_SLOT_n --> 锚点与 output/<日期>/ad_slots.json 只是「文字节点位置清单」，供人参考或对接自营/互选广告；scripts/insert_ads.py 是可选的手动插广告工具，日常不需要跑。"
+    }
   },
   "voice": {
     "title_formula": "数字/价格 + 地域 + 情绪词。例：『4块钱热干面5块钱豆皮，武汉人把早餐吃出了江湖气』『一个镇120家笋餐厅，广东人把一根竹笋吃出了18亿生意』",
@@ -36,9 +41,10 @@
   },
   "image_style": {
     "mode": "ai",
-    "count_per_article": 1,
+    "count_per_article": 3,
     "reference": "写实人文美食摄影 / 暖色调 / 街边店或乡土场景 / 常有人物劳作与蒸汽 / 画面中可含少量中文招牌字样（参考账号现有配图，若生成文字出现错字则去掉文字重出一次）",
-    "prompt_style": "写实摄影，暖色侧光，浅景深，纪录片质感，画面中有中文招牌『XX』"
+    "prompt_style": "写实摄影，暖色侧光，浅景深，纪录片质感，画面中有中文招牌『XX』",
+    "mode_note": "两种模式的配图逻辑完全不同（用户 2026-10-19 强调）：文章模式 = 图文并茂的普通公众号文章，文字为主、每篇 3 张图（主图 1 张放导语后 + 文中点缀 2 张插在小节之间），绝不能变成整篇图片拼接；贴图模式 = 图片消息，整篇全是图卡，按卡数配 8-10 张背景。"
   },
   "tinypng_api_key": "",
   "tinypng_note": "tinypng.com 的 API key（tinypng.com/developers 免费注册，500张/月）。填入后 compress_images.py 对**AI 配图**自动做 TinyPNG 二次压缩；留空则只用本地 JPEG q88 压缩。图卡不走去 API（周更 6 篇约 40+ 张卡会超额）。",

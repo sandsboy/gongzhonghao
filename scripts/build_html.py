@@ -57,7 +57,7 @@ def img_tag(src, caption, color):
     return '<section style="margin:22px 0;">%s%s</section>' % (img, cap)
 
 
-def render_article(a, date, meta):
+def render_article(a, date, meta, slots=None):
     theme = a.get('theme', '')
     color = THEME_COLOR.get(theme, DEFAULT_COLOR)
     parts = []
@@ -90,13 +90,31 @@ def render_article(a, date, meta):
                      'padding:14px 16px;margin:0 0 24px 0;border-radius:2px;">%s</section>'
                      % (color, paras))
 
-    # ---- 配图 1
+    # ---- 配图：主图在导语后，其余**均匀插在小节之间**（用户 2026-10-19 要求：
+    #      文章模式 = 图文并茂，文字为主、图点缀；不能变成整篇图片拼接）
     imgs = a.get('images') or []
+    secs = a.get('sections', [])
     if imgs:
         parts.append(img_tag(imgs[0].get('src'), imgs[0].get('caption'), color))
 
+    # 其余配图的落点：默认在第 2、4…节后均匀分布；也支持图片自带 after:N（1-based 指定小节后）
+    extra = imgs[1:]
+    after_pos = {}          # 小节下标(0-based) -> [图片, ...]
+    unplaced = []           # 没有小节可插的图，排在「划重点」之后
+    auto_n = len(secs)
+    for i, im in enumerate(extra):
+        pos = im.get('after')
+        idx = (int(pos) - 1) if pos else None
+        if idx is None:
+            if auto_n <= 0:
+                unplaced.append(im)
+                continue
+            idx = int(round((i + 1) * (auto_n - 1) / (len(extra) + 1)))
+        idx = max(0, min(auto_n - 1, idx))
+        after_pos.setdefault(idx, []).append(im)
+
     # ---- 正文分节
-    for idx, sec in enumerate(a.get('sections', []), 1):
+    for idx, sec in enumerate(secs, 1):
         h = sec.get('h')
         if h:
             parts.append(
@@ -113,6 +131,14 @@ def render_article(a, date, meta):
             else:
                 parts.append('<p style="font-size:16px;line-height:1.9;color:#3F3F3F;'
                              'margin:0 0 14px 0;letter-spacing:.5px;">%s</p>' % esc(p))
+        # 该小节之后插图（图文并茂的点缀图）
+        for im in after_pos.get(idx - 1, []):
+            parts.append(img_tag(im.get('src'), im.get('caption'), color))
+        # 广告插入锚点：每 N 个小节留一个 <!-- AD_SLOT_n -->（HTML 注释，粘贴进公众号不显示）
+        if slots is not None and auto_n > 1 and idx % ad_every() == 0 and idx < auto_n:
+            slots.append({'n': len(slots) + 1, 'after_section': idx,
+                          'heading': sec.get('h', '')})
+            parts.append('\n<!-- AD_SLOT_%d -->\n' % len(slots))
 
     # ---- 干货清单
     tips = a.get('tips') or []
@@ -126,9 +152,9 @@ def render_article(a, date, meta):
                      '<p style="font-size:14px;font-weight:bold;color:%s;margin:0 0 12px 0;'
                      'letter-spacing:1px;">📌 划 重 点</p>%s</section>' % (color, items))
 
-    # ---- 配图 2
-    if len(imgs) > 1:
-        parts.append(img_tag(imgs[1].get('src'), imgs[1].get('caption'), color))
+    # ---- 兜底：没有小节可插的配图，排在「划重点」之后
+    for im in unplaced:
+        parts.append(img_tag(im.get('src'), im.get('caption'), color))
 
     # ---- 结尾
     if a.get('ending'):
@@ -199,6 +225,16 @@ def slugify(s):
     return s[:40] or 'article'
 
 
+def ad_every():
+    """广告锚点密度：每 N 个小节留一个插入位（用户 2026-10-19：文章模式要方便广告自动穿插）。"""
+    try:
+        cfg = json.load(open(os.path.join(ROOT, 'config.json'), encoding='utf-8'))
+        v = int((((cfg.get('account') or {}).get('ad') or {}).get('slot_every_sections')) or 2)
+        return max(1, v)
+    except Exception:
+        return 2
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--drafts', required=True)
@@ -213,12 +249,25 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
 
     made = []
+    slot_report = []
     for i, a in enumerate(drafts.get('articles', []), 1):
-        page, _ = render_article(a, date, meta)
+        slots = []
+        page, body = render_article(a, date, meta, slots)
         fn = '%d_%s_%s.html' % (i, a.get('theme', 'article'), slugify(a.get('title', '')))
         open(os.path.join(out_dir, fn), 'w', encoding='utf-8').write(page)
+        paras = [p for s in a.get('sections', []) for p in (s.get('p') or s.get('paras') or [])]
+        n_img = len(a.get('images') or [])
         made.append({'file': fn, 'title': a.get('title'), 'theme': a.get('theme'),
                      'source': (a.get('source') or {}).get('title')})
+        slot_report.append({
+            'file': fn,
+            'title': a.get('title'),
+            'theme': a.get('theme'),
+            'paragraphs': len(paras),
+            'images': n_img,
+            'chars': len(re.sub(r'\s', '', re.sub(r'<[^>]+>', '', body))),
+            'slots': slots,
+        })
 
     idx = ['<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"/>',
            '<title>%s 选题稿 · %s</title>' % (meta.get('account') or '', date),
@@ -234,9 +283,17 @@ def main():
     idx.append('</ol></body></html>')
     open(os.path.join(out_dir, 'index.html'), 'w', encoding='utf-8').write(''.join(idx))
 
+    # 广告插入位清单（配合 scripts/insert_ads.py 使用）
+    with open(os.path.join(out_dir, 'ad_slots.json'), 'w', encoding='utf-8') as fh:
+        json.dump({'date': date, 'slot_every_sections': ad_every(), 'articles': slot_report},
+                  fh, ensure_ascii=False, indent=2)
+
     print('生成 %d 篇 -> %s' % (len(made), out_dir))
     for m in made:
         print('  ' + m['file'])
+    for r in slot_report:
+        print('  广告位 %s：%d 段 / %d 图 / %d 字 / %d 个插入点'
+              % (r['title'][:12], r['paragraphs'], r['images'], r['chars'], len(r['slots'])))
 
 
 if __name__ == '__main__':

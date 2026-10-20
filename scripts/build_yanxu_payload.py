@@ -123,10 +123,30 @@ def build_article_payload(article, drafts, base_url, date=""):
     abstract = clip(article.get("subtitle") or (lead[0] if lead else ""), ABSTRACT_MAX)
 
     chapters = []
-    img = (article.get("images") or [{}])[0]
+    imgs = article.get("images") or []
+    img = imgs[0] if imgs else {}
     img_url = url_of(img.get("src", ""), base_url, date=date) if img.get("src") else None
 
-    for idx, sec in enumerate(article.get("sections", [])):
+    # 2026-10-19（用户要求「文章模式=图文并茂」）：正文里的点缀图按 build_html 的同一套规则
+    # 插到小节之间——优先用图片自带的 after:N（1-based），否则在n 个小节里均匀落点。
+    secs = article.get("sections", [])
+    n_sec = len(secs)
+    extra = imgs[1:]
+    after_pos = {}
+    for i, im in enumerate(extra):
+        if not im.get("src"):
+            continue
+        u = url_of(im.get("src", ""), base_url, date=date)
+        pos = im.get("after")
+        idx = (int(pos) - 1) if pos else None
+        if idx is None:
+            if n_sec <= 0:
+                continue
+            idx = int(round((i + 1) * (n_sec - 1) / (len(extra) + 1)))
+        idx = max(0, min(n_sec - 1, idx))
+        after_pos.setdefault(idx, []).append((u, im.get("caption", "") or title))
+
+    for idx, sec in enumerate(secs):
         blocks = []
         for pi, p in enumerate(sec.get("p") or sec.get("paras") or []):
             blocks.append({"type": "paragraph", "content": p})
@@ -134,6 +154,8 @@ def build_article_payload(article, drafts, base_url, date=""):
             if idx == 0 and pi == 0 and img_url:
                 blocks.append({"type": "image", "url": img_url,
                                "alt": img.get("caption", "") or title})
+        for u, cap in after_pos.get(idx, []):
+            blocks.append({"type": "image", "url": u, "alt": cap})
         chapters.append({"type": "chapter", "title": sec.get("h", ""), "blocks": blocks})
 
     if article.get("tips"):

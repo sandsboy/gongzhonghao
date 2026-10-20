@@ -209,6 +209,14 @@ def main():
     if not ok:
         degraded.append("重合自检未通过（发布前建议改稿）")
 
+    # ---- 5b. 文章模式质量闸门（决定这篇能不能被微信自动插广告，用户 2026-10-19）----
+    if n_art:
+        log("\n[5b/7] 文章模式质量闸门（文字为主，广告自动插入的前提）")
+        ok, out = run(["scripts/check_article_quality.py", "--date", date], timeout=300)
+        log("    " + ("PASS：均为图文并茂的图文消息(news)" if ok else "FAIL：有图片拼接/字数段落不达标，见输出"))
+        if not ok:
+            degraded.append("质量闸门未通过（文章模式不是文字为主的图文消息，微信自动插广告不会生效）")
+
     # ---- 6. 去重回写 ----
     log("\n[6/7] 回写去重历史")
     try:

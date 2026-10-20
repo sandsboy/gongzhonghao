@@ -170,11 +170,13 @@ def run_for_drafts(date, cfg, bg_per_article=3):
             tmp = os.path.join(imgdir, base + "_dl.png")
             rel = lambda path: os.path.relpath(path, ROOT).replace("\\", "/")
             jpg = generate(build_prompt(art, cfg, "cover"), tmp, ch, kind="cover")
+            images = []
             if jpg:
-                art["images"] = [{"src": rel(jpg),
-                                  "caption": (art.get("wx_title") or art.get("title") or "")[:40]}]
+                images.append({"src": rel(jpg),
+                               "caption": (art.get("wx_title") or art.get("title") or "")[:40]})
                 made += 1
             if is_sticker:
+                art["images"] = images
                 bgs = []
                 for j in range(1, bg_per_article + 1):
                     bp = os.path.join(imgdir, "%s%d_dl.png" % (base, j))
@@ -183,6 +185,22 @@ def run_for_drafts(date, cfg, bg_per_article=3):
                         bgs.append({"src": rel(bjpg), "caption": ""})
                         made += 1
                 art["bg_images"] = bgs
+            else:
+                # 文章模式（用户 2026-10-19）：文字为主 + 图做点缀，除主图外再配 inline_per_article-1 张
+                # 文中图，用after:N 指定插到第几个小节末尾（build_html / build_yanxu_payload 都认）。
+                secs = art.get("sections") or []
+                n = len(secs)
+                inline_n = max(0, int(cfg.get("image_style", {}).get("count_per_article", 3)) - 1)
+                for j in range(1, inline_n + 1):
+                    ip = os.path.join(imgdir, "%s_i%d_dl.png" % (base, j))
+                    ijpg = generate(build_prompt(art, cfg, "inline"), ip, ch, kind="inline")
+                    if ijpg:
+                        after = 0
+                        if n > 1:
+                            after = max(1, min(n, int(round((j) * (n - 1) / (inline_n + 1))) + 1))
+                        images.append({"src": rel(ijpg), "caption": "", "after": after})
+                        made += 1
+                art["images"] = images
         with open(p, "w", encoding="utf-8") as fh:
             json.dump(doc, fh, ensure_ascii=False, indent=2)
         print("%s：配图完成" % name)

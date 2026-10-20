@@ -84,6 +84,16 @@ jobs:
         continue-on-error: true
         run: python scripts/pipeline.py 2>&1 | tee run.log
 
+      # 文章模式必须「文字为主」，微信流量主才会自动插广告；
+      # 整篇图片拼接 / newspic 图片消息没有文字节点，广告永远插不进去 → 闸门不过就红。
+      - name: 文章模式质量闸门（图文并茂检查）
+        id: gate
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python scripts/check_article_quality.py --date "${RUN_DATE:-$(date +%F)}" 2>&1 | tee gate.log
+          exit ${PIPESTATUS[0]}
+
       - name: 发邮件
         if: always()
         run: python send_report.py
@@ -115,8 +125,14 @@ jobs:
           fi
 
       - name: 失败时把日志打出来
-        if: steps.build.outcome == 'failure'
+        if: steps.build.outcome == 'failure' || steps.gate.outcome == 'failure'
         run: |
-          echo "::error::流水线失败，日志如下"
-          cat run.log
+          if [ "${{ steps.gate.outcome }}" = "failure" ]; then
+            echo "::error::文章模式质量闸门未通过：不是「文字为主的图文消息」，微信自动插广告不会生效，产物不可发布"
+            cat gate.log || true
+          fi
+          if [ "${{ steps.build.outcome }}" = "failure" ]; then
+            echo "::error::流水线失败，日志如下"
+            cat run.log
+          fi
           exit 1
