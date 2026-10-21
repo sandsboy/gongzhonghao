@@ -24,6 +24,55 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RULES = {"min_paragraphs": 12, "max_paragraph_len": 120, "min_chars": 1200,
          "max_images": 3, "min_sections": 4, "min_slots": 1}
 
+# 三大板块均匀分布（用户 2026-10-21 起长期规则，细则见 config.json → account.theme_balance）
+THEME_GROUPS = {"美食": ("美食探店", "美食教程"),
+                "游玩攻略": ("游玩攻略",),
+                "知识大学": ("知识大学",)}
+BALANCE_MIN_PER_GROUP = 2   # 每族至少 2 篇
+BALANCE_MAX_SHARE = 0.5     # 任一族不超过总篇数的一半
+
+
+def group_of(theme):
+    for g, members in THEME_GROUPS.items():
+        if theme in members:
+            return g
+    return None
+
+
+def check_theme_balance(date):
+    """两份稿（文章 + 贴图）合计的三大板块分布。不足/扎堆都算 FAIL。"""
+    counts, total = {}, 0
+    for suffix in ('', '-stickers'):
+        p = os.path.join(ROOT, 'drafts', date + suffix + '.json')
+        if not os.path.exists(p):
+            continue
+        try:
+            data = json.load(open(p, encoding='utf-8'))
+        except Exception:
+            continue
+        for a in data.get('articles', []):
+            g = group_of(a.get('theme', ''))
+            counts[g] = counts.get(g, 0) + 1
+            total += 1
+    if total == 0:
+        return {'total': 0, 'counts': {}, 'pass': True, 'checks': [('无稿件，跳过', True)]}
+
+    checks = []
+    for g in THEME_GROUPS:
+        n = counts.get(g, 0)
+        checks.append(('%s %d 篇 ≥ %d' % (g, n, BALANCE_MIN_PER_GROUP),
+                       n >= BALANCE_MIN_PER_GROUP))
+    for g, n in counts.items():
+        if g is None:
+            continue
+        checks.append(('%s 占比 %.0f%% ≤ %.0f%%' % (g, 100.0 * n / total, 100 * BALANCE_MAX_SHARE),
+                       n <= total * BALANCE_MAX_SHARE))
+    unknown = counts.get(None, 0)
+    if unknown:
+        checks.append(('未归类主题 %d 篇（theme 必须落在三族内）' % unknown, False))
+    return {'total': total, 'counts': {k: v for k, v in counts.items() if k},
+            'pass': all(ok for _, ok in checks), 'checks': checks}
+
 
 def strip_tags(html):
     h = re.sub(r'<img[^>]*>', '', html, flags=re.S)
@@ -117,10 +166,12 @@ def main():
 
     results = check_drafts(drafts_path, load_slots(args.date))
     rendered, payloads = check_rendered(args.date, results)
+    balance = check_theme_balance(args.date)
 
     if args.json:
         print(json.dumps({'date': args.date, 'rules': RULES, 'articles': results,
-                          'rendered': rendered, 'payloads': payloads},
+                          'rendered': rendered, 'payloads': payloads,
+                          'theme_balance': balance},
                          ensure_ascii=False, indent=2))
     else:
         print('== 文章模式质量闸门 %s（规则：段≥%d、单段≤%d 字、字数≥%d、图≤%d、小节≥%d、插入点≥%d）'
@@ -137,10 +188,16 @@ def main():
         for p in payloads:
             print('%s payload %s：article_type=%s（图文消息才能被微信自动插广告）'
                   % ('OK ' if p['pass'] else 'NG ', p['file'], p['article_type']))
+        print('\n== 三大板块分布 %s（两份稿合计 %d 篇：%s）'
+              % ('PASS' if balance['pass'] else 'FAIL', balance['total'], balance['counts']))
+        for label, ok in balance['checks']:
+            print('    %s %s' % ('OK ' if ok else 'NG ', label))
 
     bad = ([r for r in results if not r['pass']]
            + [r for r in rendered if not r['pass']]
            + [p for p in payloads if not p['pass']])
+    if not balance['pass']:
+        bad.append({'title': '三大板块分布不均', 'pass': False})
     if bad:
         print('\n共 %d 项不达标：文章模式必须是「文字为主的图文消息」，'
               '图片拼接/图片消息插不进广告，先回炉再推送。' % len(bad))
