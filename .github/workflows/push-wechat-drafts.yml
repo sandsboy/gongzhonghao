@@ -1,8 +1,9 @@
-name: 微信草稿箱推送
+name: 微信草稿箱推送（已停用·勿用代理）
 
-# 使用仓库 Secrets 里的 WECHAT_APPID / WECHAT_APPSECRET（你已加在 GitHub 时走这条）。
-# 托管 runner 出口 IP 不固定 → 需 WECHAT_HTTPS_PROXY（静态代理）并在公众号白名单填代理固定 IP；
-# 或改用 weekly-selfhosted.yml（self-hosted + 固定 IP，可不配代理）。
+# 【2026-10-26 用户定调】代理路线实测不通：托管 runner 走 WECHAT_HTTPS_PROXY 推不进草稿箱。
+# 公众号草稿箱推送**只走本机言序连接器**（create_article → publish_article）；
+# 官方接口 wechat_draft_push.py 仅作本机备份（本机公网 IP 已在白名单），不上云。
+# 本文件保留只为记录历史方案与 self-hosted + 固定 IP 的备用路径，默认不要触发。
 
 on:
   workflow_dispatch:
