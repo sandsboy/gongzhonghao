@@ -13,6 +13,8 @@
 
 ## 手动验收
 
+**只推草稿箱（Secret 已在 GitHub Actions）**：Actions → **「微信草稿箱推送」** → Run workflow，填 `run_date`（如 `2026-10-26`）。未提交 `wechat_payload/` 时勾选 `rebuild_payload=1`。
+
 Actions →「人民日报周更·云端备料」→ Run workflow，可选填 `run_date`。
 
 推送相关步骤会在配置了 `WECHAT_*` 时自动执行；未配置则只备料（与以前一致）。

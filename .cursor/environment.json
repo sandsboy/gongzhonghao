@@ -1,0 +1,4 @@
+{
+  "install": "python3 -m pip install --upgrade pip && pip install -r requirements.txt && (dpkg -l fonts-noto-cjk 2>/dev/null | grep -q ^ii || (sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk))",
+  "start": "echo 'gongzhonghao: Python pipeline ready'"
+}

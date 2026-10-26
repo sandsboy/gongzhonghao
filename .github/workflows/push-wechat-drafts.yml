@@ -1,0 +1,57 @@
+name: 微信草稿箱推送
+
+# 使用仓库 Secrets 里的 WECHAT_APPID / WECHAT_APPSECRET（你已加在 GitHub 时走这条）。
+# 托管 runner 出口 IP 不固定 → 需 WECHAT_HTTPS_PROXY（静态代理）并在公众号白名单填代理固定 IP；
+# 或改用 weekly-selfhosted.yml（self-hosted + 固定 IP，可不配代理）。
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_date:
+        description: "成稿日期 YYYY-MM-DD"
+        required: true
+        default: "2026-10-26"
+      rebuild_payload:
+        description: "1=从 drafts 重新生成 wechat_payload"
+        required: false
+        default: "0"
+
+permissions:
+  contents: read
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      WECHAT_APPID: ${{ secrets.WECHAT_APPID }}
+      WECHAT_APPSECRET: ${{ secrets.WECHAT_APPSECRET }}
+      WECHAT_HTTPS_PROXY: ${{ secrets.WECHAT_HTTPS_PROXY }}
+      PYTHONIOENCODING: utf-8
+      PYTHONUTF8: "1"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 依赖
+        run: pip install -r requirements.txt
+
+      - name: 生成 payload（可选）
+        if: inputs.rebuild_payload == '1'
+        run: |
+          D="${{ inputs.run_date }}"
+          python scripts/build_yanxu_payload.py --drafts "drafts/$D.json" \
+            --mode article --local-images --out "wechat_payload/$D"
+          python scripts/build_yanxu_payload.py --drafts "drafts/$D-stickers.json" \
+            --mode stickers --local-images --out "wechat_payload/$D"
+
+      - name: 微信通道自检
+        run: python scripts/wechat_draft_push.py --check
+
+      - name: 推草稿箱（6 篇）
+        run: python scripts/wechat_draft_push.py --payload-dir "wechat_payload/${{ inputs.run_date }}"
