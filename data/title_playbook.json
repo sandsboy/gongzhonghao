@@ -93,6 +93,15 @@
       "source": "learned"
     },
     {
+      "id": "crowd_pain_number",
+      "name": "人群痛点数字结果",
+      "template": "「谁/什么人群」+「痛点短句」+「数字」+「可感知结果」",
+      "themes": ["美食探店", "知识大学", "美食教程", "游玩攻略"],
+      "source": "learned",
+      "learned_at": "2026-10-26",
+      "note": "结构槽位归纳，非转载任一现成标题"
+    },
+    {
       "id": "guard_warning",
       "name": "守护警示",
       "template": "在「人文场景」搞「不当打卡」？勿使「珍贵载体」沦为「贬义标签」",

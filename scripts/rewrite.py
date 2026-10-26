@@ -94,8 +94,11 @@ def build_prompt(cand, mode, cfg):
         "你是公众号「%s」的资深编辑。账号定位：%s。文风：%s。\n\n"
         "%s\n\n"
         "【标题公式】%s\n"
+        "【标题补充公式】%s\n"
         "【小标题公式】%s\n"
         "【开头】%s\n"
+        "【开头硬模板】%s\n"
+        "【正文五拍】%s\n"
         "【数据密度】%s\n"
         "【比喻风格】%s\n"
         "【实用提示】%s\n"
@@ -116,8 +119,10 @@ def build_prompt(cand, mode, cfg):
         % (
             acc.get("name", ""), acc.get("positioning", ""), acc.get("style", ""),
             title_playbook.prompt_block(cand.get("best_theme") or ""),
-            voice.get("title_formula", ""), voice.get("subtitle_formula", ""),
-            voice.get("lead_hook", ""), voice.get("data_density", ""),
+            voice.get("title_formula", ""), voice.get("title_formula_alt", ""),
+            voice.get("subtitle_formula", ""),
+            voice.get("lead_hook", ""), voice.get("lead_opening", ""),
+            voice.get("body_five_beat", ""), voice.get("data_density", ""),
             voice.get("metaphor_style", ""), voice.get("practical_tips", ""),
             voice.get("ending_formula", ""),
             "\n".join("- " + r for r in rules.get("rules", [])),

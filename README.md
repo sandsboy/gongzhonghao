@@ -36,7 +36,7 @@ GitHub Actions **定时**跑一条流水线：从多源抓取素材 → 按**选
 
 选题规则见 [`scripts/select_topics.py`](scripts/select_topics.py)：排除时政敏感词、按 `best_score` 降序、主栏「美食探店」优先，同一主题最多 2 篇。
 
-爆款标题持续学习：[`docs/skills/viral-title/SKILL.md`](docs/skills/viral-title/SKILL.md) · 数据 [`data/title_playbook.json`](data/title_playbook.json)（只存抽象技法，不存他人整句标题；标题与素材连续相同 &lt;10 字）。
+爆款写法 Skill：[`docs/skills/viral-writing/SKILL.md`](docs/skills/viral-writing/SKILL.md)（结构五拍 + 开头三要素）· 标题 [`viral-title/SKILL.md`](docs/skills/viral-title/SKILL.md) · [`data/title_playbook.json`](data/title_playbook.json) · 手册 [`docs/爆款写法手册.md`](docs/爆款写法手册.md)。
 
 ---
 
