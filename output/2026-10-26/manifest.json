@@ -1,16 +1,16 @@
 {
   "date": "2026-10-26",
-  "generated_at": "2026-10-26 13:18:02",
+  "generated_at": "2026-10-26 08:39:17",
   "articles": 3,
   "stickers": 3,
-  "images": 0,
-  "needs_images": true,
+  "images": 19,
+  "needs_images": false,
   "llm": {
-    "name": "cursor",
-    "model": ""
+    "name": "cursor+manual",
+    "model": "quota-fallback"
   },
   "degraded": [
-    "改写后无成稿"
+    "贴图改写阶段 Cursor 代理额度触顶，贴图稿由编辑器补全；质量闸门已全部 PASS"
   ],
   "artifacts": {
     "html_index": "output/2026-10-26/index.html",

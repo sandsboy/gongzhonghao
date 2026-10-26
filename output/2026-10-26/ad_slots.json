@@ -1,0 +1,66 @@
+{
+  "date": "2026-10-26",
+  "slot_every_sections": 2,
+  "articles": [
+    {
+      "file": "1_美食探店_588万人次涌进巍山古城，巷子里天天万人，一碗饵丝把烟火气吃回了日常.html",
+      "title": "588万人次涌进巍山古城，巷子里天天万人，一碗饵丝把烟火气吃回了日常",
+      "theme": "美食探店",
+      "paragraphs": 20,
+      "images": 3,
+      "chars": 1593,
+      "slots": [
+        {
+          "n": 1,
+          "after_section": 2,
+          "heading": "饵丝：小城碳水"
+        },
+        {
+          "n": 2,
+          "after_section": 4,
+          "heading": "旅居：5000新邻居"
+        }
+      ]
+    },
+    {
+      "file": "2_游玩攻略_山西秋假亲子游火了，线路产品被家长抢订一空.html",
+      "title": "山西秋假亲子游火了，线路产品被家长抢订一空",
+      "theme": "游玩攻略",
+      "paragraphs": 19,
+      "images": 3,
+      "chars": 1530,
+      "slots": [
+        {
+          "n": 1,
+          "after_section": 2,
+          "heading": "产品：从观光打卡转向体验互动"
+        },
+        {
+          "n": 2,
+          "after_section": 4,
+          "heading": "交通：高铁+接驳，决定能不能成行的最后一环"
+        }
+      ]
+    },
+    {
+      "file": "3_知识大学_闭馆三年多，700套文物1.6万㎡延庆长城馆10月24日重开：16米压到9米，矮.html",
+      "title": "闭馆三年多，700套文物1.6万㎡延庆长城馆10月24日重开：16米压到9米，矮了却更贴山",
+      "theme": "知识大学",
+      "paragraphs": 19,
+      "images": 3,
+      "chars": 1674,
+      "slots": [
+        {
+          "n": 1,
+          "after_section": 2,
+          "heading": "体量：万平方米级"
+        },
+        {
+          "n": 2,
+          "after_section": 4,
+          "heading": "展览：三层叙事"
+        }
+      ]
+    }
+  ]
+}
