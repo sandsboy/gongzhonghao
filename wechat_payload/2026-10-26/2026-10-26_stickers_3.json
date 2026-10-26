@@ -1,7 +1,7 @@
 {
-  "title": "金色吉林秋景，长白山下烟火足",
-  "abstract": "看秋景不只要远，还要有人间热气",
-  "intro": "吉林的秋天，林色一层层染上去，长白山脚下的小城却越来越闹。\n报道里的关键词是「金色秋景+烟火人文」——景要远拍，日子要近看。",
+  "title": "《科学的旅程》5册新版，56万字",
+  "abstract": "不讲公式，讲科学家怎么从撞墙到开窍",
+  "intro": "一提科学史，很多人脑子里就是一堆公式和年份，孩子翻两页就睡。\n一套叫《科学的旅程》的书，出版33年、被译成多种文字，如今出了5册便携新版，56万字，专门把“科学怎么长成今天这样”讲成人话。",
   "chapters": [
     {
       "type": "chapter",
@@ -9,49 +9,54 @@
       "blocks": [
         {
           "type": "image",
-          "url": "output/2026-10-26/stickers/3_游玩攻略/01.jpg",
-          "alt": "3_游玩攻略 图卡 01.jpg"
+          "url": "output/2026-10-26/stickers/3_知识大学/01.jpg",
+          "alt": "3_知识大学 图卡 01.jpg"
         },
         {
           "type": "image",
-          "url": "output/2026-10-26/stickers/3_游玩攻略/02.jpg",
-          "alt": "3_游玩攻略 图卡 02.jpg"
+          "url": "output/2026-10-26/stickers/3_知识大学/02.jpg",
+          "alt": "3_知识大学 图卡 02.jpg"
         },
         {
           "type": "image",
-          "url": "output/2026-10-26/stickers/3_游玩攻略/03.jpg",
-          "alt": "3_游玩攻略 图卡 03.jpg"
+          "url": "output/2026-10-26/stickers/3_知识大学/03.jpg",
+          "alt": "3_知识大学 图卡 03.jpg"
         },
         {
           "type": "image",
-          "url": "output/2026-10-26/stickers/3_游玩攻略/04.jpg",
-          "alt": "3_游玩攻略 图卡 04.jpg"
+          "url": "output/2026-10-26/stickers/3_知识大学/04.jpg",
+          "alt": "3_知识大学 图卡 04.jpg"
         },
         {
           "type": "image",
-          "url": "output/2026-10-26/stickers/3_游玩攻略/05.jpg",
-          "alt": "3_游玩攻略 图卡 05.jpg"
+          "url": "output/2026-10-26/stickers/3_知识大学/05.jpg",
+          "alt": "3_知识大学 图卡 05.jpg"
         },
         {
           "type": "image",
-          "url": "output/2026-10-26/stickers/3_游玩攻略/06.jpg",
-          "alt": "3_游玩攻略 图卡 06.jpg"
+          "url": "output/2026-10-26/stickers/3_知识大学/06.jpg",
+          "alt": "3_知识大学 图卡 06.jpg"
         },
         {
           "type": "image",
-          "url": "output/2026-10-26/stickers/3_游玩攻略/07.jpg",
-          "alt": "3_游玩攻略 图卡 07.jpg"
+          "url": "output/2026-10-26/stickers/3_知识大学/07.jpg",
+          "alt": "3_知识大学 图卡 07.jpg"
+        },
+        {
+          "type": "image",
+          "url": "output/2026-10-26/stickers/3_知识大学/08.jpg",
+          "alt": "3_知识大学 图卡 08.jpg"
         },
         {
           "type": "paragraph",
-          "content": "吉林的秋，金色在林梢，烟火在灶上——两样都看见，才算来过。"
+          "content": "科学不是一堆写定的结论，而是一群人不断推翻自己、又重新出发的旅程——这本书，把“出发”写给你看。"
         },
         {
           "type": "paragraph",
-          "content": "#吉林 #秋景 #长白山 #游玩攻略 #自驾 #吃喝玩乐GOO"
+          "content": "#知识大学 #科学史 #科普阅读 #青少年启蒙 #科学旅程 #读书推荐 #科学思维 #伪科学识别"
         }
       ]
     }
   ],
-  "cover_img": "output/2026-10-26/stickers/3_游玩攻略/01.jpg"
+  "cover_img": "output/2026-10-26/stickers/3_知识大学/01.jpg"
 }

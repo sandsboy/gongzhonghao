@@ -1,7 +1,7 @@
 {
-  "title": "56万字科学史换便携五册",
-  "abstract": "科学不是成果清单，是曲折的旅程",
-  "intro": "《科学的旅程》被译成多种文字，中文全译版也陪伴读者近二十年。\n北大出版社新版拆成五册便携本，56万字加数百幅图，把科学观念怎么变的一路讲清楚。",
+  "title": "尤溪古法榨茶油，7小时一滴",
+  "abstract": "从采果到出油要走七步，一滴茶油透亮得像琥珀",
+  "intro": "你超市里那瓶茶油，可能从来没见过它原来的样子：一颗颗青黄的茶果，要走上七步才变成一滴油。\n福建尤溪人还在用古法榨——蒸、饼、楔、锤，一滴一滴把秋天逼出来。这手艺，已经是非遗。",
   "chapters": [
     {
       "type": "chapter",
@@ -9,49 +9,54 @@
       "blocks": [
         {
           "type": "image",
-          "url": "output/2026-10-26/stickers/2_知识大学/01.jpg",
-          "alt": "2_知识大学 图卡 01.jpg"
+          "url": "output/2026-10-26/stickers/2_美食教程/01.jpg",
+          "alt": "2_美食教程 图卡 01.jpg"
         },
         {
           "type": "image",
-          "url": "output/2026-10-26/stickers/2_知识大学/02.jpg",
-          "alt": "2_知识大学 图卡 02.jpg"
+          "url": "output/2026-10-26/stickers/2_美食教程/02.jpg",
+          "alt": "2_美食教程 图卡 02.jpg"
         },
         {
           "type": "image",
-          "url": "output/2026-10-26/stickers/2_知识大学/03.jpg",
-          "alt": "2_知识大学 图卡 03.jpg"
+          "url": "output/2026-10-26/stickers/2_美食教程/03.jpg",
+          "alt": "2_美食教程 图卡 03.jpg"
         },
         {
           "type": "image",
-          "url": "output/2026-10-26/stickers/2_知识大学/04.jpg",
-          "alt": "2_知识大学 图卡 04.jpg"
+          "url": "output/2026-10-26/stickers/2_美食教程/04.jpg",
+          "alt": "2_美食教程 图卡 04.jpg"
         },
         {
           "type": "image",
-          "url": "output/2026-10-26/stickers/2_知识大学/05.jpg",
-          "alt": "2_知识大学 图卡 05.jpg"
+          "url": "output/2026-10-26/stickers/2_美食教程/05.jpg",
+          "alt": "2_美食教程 图卡 05.jpg"
         },
         {
           "type": "image",
-          "url": "output/2026-10-26/stickers/2_知识大学/06.jpg",
-          "alt": "2_知识大学 图卡 06.jpg"
+          "url": "output/2026-10-26/stickers/2_美食教程/06.jpg",
+          "alt": "2_美食教程 图卡 06.jpg"
         },
         {
           "type": "image",
-          "url": "output/2026-10-26/stickers/2_知识大学/07.jpg",
-          "alt": "2_知识大学 图卡 07.jpg"
+          "url": "output/2026-10-26/stickers/2_美食教程/07.jpg",
+          "alt": "2_美食教程 图卡 07.jpg"
+        },
+        {
+          "type": "image",
+          "url": "output/2026-10-26/stickers/2_美食教程/08.jpg",
+          "alt": "2_美食教程 图卡 08.jpg"
         },
         {
           "type": "paragraph",
-          "content": "科学的故事，价值不在终点，在一路怎么拐弯。"
+          "content": "一滴茶油要等七步、耗七小时，才换来那点山野花香——慢，原来是这滴油最贵的成本。"
         },
         {
           "type": "paragraph",
-          "content": "#科学史 #读书 #科普 #知识大学 #青少年 #吃喝玩乐GOO"
+          "content": "#美食教程 #山茶油 #尤溪 #古法榨油 #非遗 #食用油怎么选 #熏兔 #秋天味道"
         }
       ]
     }
   ],
-  "cover_img": "output/2026-10-26/stickers/2_知识大学/01.jpg"
+  "cover_img": "output/2026-10-26/stickers/2_美食教程/01.jpg"
 }
