@@ -21,7 +21,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RAW_DIRS = ["raw", "raw_jkb", "raw_kp", "raw_wx", "raw_ct"]
+RAW_DIRS = ["raw", "raw_jkb", "raw_kp", "raw_wx", "raw_ct", "raw_cn", "raw_ccdy"]
 
 PUNCT = re.compile(
     r"[\s\u3000·,，.。!！?？;；:：\"'“”‘’()（）\[\]【】<>《》—\-…、~～|/\\*#]+"
