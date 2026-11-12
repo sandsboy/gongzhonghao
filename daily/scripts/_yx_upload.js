@@ -79,8 +79,10 @@ async function upload(file, scene) {
 
 function keys(file, url) {
   const norm = file.replace(/\\/g, '/');
-  const m = norm.match(/output\/(2026-\d{2}-\d{2}\/.+)$/);
-  const k = new Set([norm, m && 'output/' + m[1], m && m[1]]);
+  // 2026-11-12：支持同日追加批次目录 2026-11-12-2 这类带后缀日期。
+  // 同时补 basename 键，保证 build_yanxu_payload.py 的 _map_keys 一定能命中。
+  const m = norm.match(/output\/(\d{4}-\d{2}-\d{2}(?:-\d+)?\/.+)$/);
+  const k = new Set([norm, m && 'output/' + m[1], m && m[1], path.basename(file)]);
   const sm = norm.match(/stickers\/(\d+)_[^/]+\/(.+)$/);
   if (sm) { k.add(`stickers/${sm[1]}/${sm[2]}`); k.add(`stickers/${sm[1]}/${path.basename(file)}`); }
   const im = norm.match(/images\/(.+)$/);

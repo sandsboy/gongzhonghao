@@ -36,7 +36,9 @@ def clean(s):
 def load_raw(date, days=1):
     """按日期窗口加载原文（周更素材跨 8 天，多篇稿件来源日期不同）。"""
     import datetime
-    base = datetime.date.fromisoformat(date)
+    # 2026-11-12：同日追加批次目录是 2026-11-12-2 这类带后缀日期，
+    # 素材窗口仍按前 10 位的自然日回溯。
+    base = datetime.date.fromisoformat(date[:10])
     dates = [(base - datetime.timedelta(days=k)).strftime("%Y-%m-%d") for k in range(max(1, days))]
     arts = []
     for d in RAW_DIRS:

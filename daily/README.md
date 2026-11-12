@@ -131,6 +131,25 @@ prompt 直接复制 [`automation/prompt.md`](automation/prompt.md) 里的代码�
 
 ---
 
+## 排障（本机实测踩过的坑）
+
+- **言序上传/建稿返回 401**：几乎都是连接器 token 过期（约几小时一轮）。
+  在 WorkBuddy 连接器面板对「言序」点**重连授权**，不要改脚本、不要换通道；
+  恢复后只需重跑第 7 步上传链路（该步是纯上传、无副作用），**不要**从头重跑写稿或重复建稿。
+  自检方式：`node scripts/_yx.js list`，能列出 6 个工具即已恢复。
+- **追加批次用带后缀日期**（如 `2026-11-12-2`）：`_yx_upload.js` 与 `_overlap_check.py` 已支持，
+  其余脚本通用。当天已有正批时，用 `--out wechat_payload/<带后缀日期>` 单独放 payload，
+  避免 `_yx_push.js` 把两批一起推。重合检查对旧原文要加 `--days 14` 回溯。
+- **`compress_images.py` 只认 drafts 里的 `.png` 路径**：如果写稿时把 `images[].src` 预写成 `.jpg`，
+  压缩会「0 张」静默跳过，后续上传拿到不存在的图。归位后先确认 drafts 指向 `.png`，
+  脚本裁水印转 JPG 时会自动把 drafts 回写成 `.jpg`。
+- **ImageGen 429 限流**：按配置从同板块已有 JPG 池复用补齐，每篇至少 2 张，不要卡住不推；
+  单张重试通常仍 429，别死等。
+- **多电脑共用**：某台推完必须把 `data/used_topics.json`、`data/pushed_articles.json`
+  commit + push；另一台先 `git pull` 再写，否则可能重写同一选题。
+
+---
+
 ## 安全边界
 
 不入库：任何 token / 凭据 / `config.local.json`、`output/` 图片、`wechat_payload/`、

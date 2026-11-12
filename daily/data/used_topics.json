@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-11-12T09:37:30",
+ "updated": "2026-11-12T15:12:39",
  "note": "所有已推送/已写稿的选题，选题阶段必须排除 src_title 与 title 的关键词交集",
  "items": [
   {
@@ -660,6 +660,22 @@
    "theme": "游玩攻略",
    "mode": "article",
    "pushed": true
+  },
+  {
+   "batch": "2026-11-12-2",
+   "title": "497.6米小木岭，云溪湖乡4层水路怎么走",
+   "wx_title": "497.6米小木岭，云溪湖乡怎么走",
+   "src_title": "云朵飘在溪上",
+   "src_url": "https://www.ctnews.com.cn/wenhua/content/2026-10/30/content_193902.html",
+   "theme": "游玩攻略"
+  },
+  {
+   "batch": "2026-11-12-2",
+   "title": "最后100米，冷鲜肉化软再冻硬，那段时间抹不掉",
+   "wx_title": "最后100米，冷鲜肉化软别再冻",
+   "src_title": "摸起来冰就安全？揭开冷链断链的隐形风险",
+   "src_url": "https://www.kepuchina.cn/article/articleinfo?business_type=100&classify=0&ar_id=757872",
+   "theme": "美食教程"
   }
  ]
 }
