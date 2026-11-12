@@ -1,0 +1,24 @@
+# 运行时产物：每台电脑本地生成，不入库
+output/
+wechat_payload/
+raw/
+raw_*/
+candidates/
+candidates_*/
+candidates_merged/
+drafts/*.json
+!drafts/.gitkeep
+_overlap_*.txt
+*.log
+*.tmp
+*token*.tmp
+__pycache__/
+*.py[cod]
+
+# 每日幂等状态是本机运行时数据；仓库只给空模板
+state/daily_state.json
+
+# 本机凭据/密钥，严禁入库
+config.local.json
+.credentials*
+.master.key

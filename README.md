@@ -1,5 +1,14 @@
 # 人民日报周更 · GitHub 成稿入库
 
+> **⚠️ 当前生效的链路是 [`daily/`](daily/README.md) —— 每日 2 篇 · 独立封面 · 言序连接器自动推「测试」号草稿箱。**
+> 本 README 及根目录其余内容描述的是 2026-10 月的**周更成稿入库**旧流水线与历史存档
+> （GitHub Actions 生成 HTML / 贴图后入库、人工复制发布），已不再作为日常推稿链路。
+> **换电脑要直接跑现在的自动推稿，请从 [`daily/README.md`](daily/README.md) 开始**：
+> `git clone` → 装 Python/Node/Pillow → 授权言序连接器 → 建 WorkBuddy 自动化。
+> 旧 `.github/workflows/*` 仅保留存档，不要用它推公众号草稿箱（出口 IP 白名单 40164 已弃用该通道）。
+
+---
+
 GitHub Actions **定时**跑一条流水线：从多源抓取素材 → 按**选题分（best_score）**挑最有流量潜力的题 → LLM 改写成稿 → 可选配图 → 渲染**可直接复制到公众号编辑器**的 HTML 与贴图图卡 → **自动 commit 到本仓库**。
 
 **不做**远程推公众号草稿箱；你本地打开 HTML，Ctrl+A 复制粘贴即可发布。

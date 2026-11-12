@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "note": "只存抽象技法与槽位模板，不存他人完整标题。learned 条目由 title_playbook.py 从候选池归纳追加。",
+  "patterns": [
+    {
+      "id": "num_place_emotion",
+      "name": "数字+地域+情绪结果",
+      "template": "「具体数字/规模」+「地名或场景」+「人/物把X吃/逛/玩成了Y」",
+      "themes": [
+        "美食探店",
+        "游玩攻略"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "price_contrast",
+      "name": "低价反差",
+      "template": "「X块钱/免费」+「地名」+「把日常小事吃/玩出了江湖气/顶流感」",
+      "themes": [
+        "美食探店"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "question_hook",
+      "name": "反问/设问",
+      "template": "「现象」+「凭什么/怎么/为何」+「短结论留悬念」",
+      "themes": [
+        "知识大学",
+        "美食教程"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "hidden_risk",
+      "name": "隐形风险",
+      "template": "「日常行为/食物」+「藏成了/原来是」+「健康或钱包坑」",
+      "themes": [
+        "美食教程",
+        "知识大学"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "list_number",
+      "name": "清单数字",
+      "template": "「N个/三步/五处」+「动作」+「结果或避坑」",
+      "themes": [
+        "知识大学",
+        "美食教程"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "myth_query_hook",
+      "name": "诘问引钩",
+      "template": "「流行说法」成立吗？「时间」「学科」传言核验榜发布→",
+      "themes": [
+        "知识大学"
+      ],
+      "learned_at": "2026-10-16",
+      "source": "learned"
+    },
+    {
+      "id": "number_reveal",
+      "name": "数字揭秘",
+      "template": "这「N」个「对象」达成「引号成果」，关键在哪（「栏目」）",
+      "themes": [
+        "知识大学"
+      ],
+      "learned_at": "2026-10-16",
+      "source": "learned"
+    },
+    {
+      "id": "place_sensory",
+      "name": "地名词韵",
+      "template": "「单字动词」在「地域」品「感官意象」",
+      "themes": [
+        "游玩攻略",
+        "美食探店"
+      ],
+      "learned_at": "2026-10-16",
+      "source": "learned"
+    },
+    {
+      "id": "guide_gift",
+      "name": "指南馈赠",
+      "template": "「生活愿景」，请查收「主题」手册（「栏目」·「节点」策划）",
+      "themes": [
+        "知识大学"
+      ],
+      "learned_at": "2026-10-16",
+      "source": "learned"
+    },
+    {
+      "id": "crowd_pain_number",
+      "name": "人群痛点数字结果",
+      "template": "「谁/什么人群」+「痛点短句」+「数字」+「可感知结果」",
+      "themes": ["美食探店", "知识大学", "美食教程", "游玩攻略"],
+      "source": "learned",
+      "learned_at": "2026-10-26",
+      "note": "结构槽位归纳，非转载任一现成标题"
+    },
+    {
+      "id": "guard_warning",
+      "name": "守护警示",
+      "template": "在「人文场景」搞「不当打卡」？勿使「珍贵载体」沦为「贬义标签」",
+      "themes": [
+        "游玩攻略",
+        "知识大学"
+      ],
+      "learned_at": "2026-10-16",
+      "source": "learned"
+    }
+  ],
+  "own_hits": [],
+  "forbidden_verbatim": []
+}
