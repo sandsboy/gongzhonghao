@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-11-12T15:12:39",
+ "updated": "2026-11-17T08:54:00",
  "note": "所有已推送/已写稿的选题，选题阶段必须排除 src_title 与 title 的关键词交集",
  "items": [
   {
@@ -676,6 +676,26 @@
    "src_title": "摸起来冰就安全？揭开冷链断链的隐形风险",
    "src_url": "https://www.kepuchina.cn/article/articleinfo?business_type=100&classify=0&ar_id=757872",
    "theme": "美食教程"
+  },
+  {
+   "theme": "游玩攻略",
+   "title": "20多部影视剧进村取景，瑞金把10个传统村落拍成片场",
+   "wx_title": "40万人次进瑞金古村，老屋成了摄影棚",
+   "src_title": "守护古村根脉 激活发展动能（文化中国行·走进传统村落）",
+   "src_url": "http://paper.people.com.cn/rmrb/pc/content/202611/17/content_30191588.html",
+   "batch": "2026-11-17",
+   "mode": "article",
+   "pushed": true
+  },
+  {
+   "theme": "美食教程",
+   "title": "43岁男子半年减25斤，土豆替米饭面条替掉了什么",
+   "wx_title": "广东男子半年减25斤，土豆是主食不是家常菜",
+   "src_title": "拿土豆当主食，可以减肥还更健康？",
+   "src_url": "https://piyao.kepuchina.cn/rumor/rumordetail?id=WvnQ",
+   "batch": "2026-11-17",
+   "mode": "article",
+   "pushed": true
   }
  ]
 }
