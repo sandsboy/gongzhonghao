@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-11-17T08:54:00",
+ "updated": "2026-11-18T10:04:46",
  "note": "所有已推送/已写稿的选题，选题阶段必须排除 src_title 与 title 的关键词交集",
  "items": [
   {
@@ -694,6 +694,26 @@
    "src_title": "拿土豆当主食，可以减肥还更健康？",
    "src_url": "https://piyao.kepuchina.cn/rumor/rumordetail?id=WvnQ",
    "batch": "2026-11-17",
+   "mode": "article",
+   "pushed": true
+  },
+  {
+   "theme": "游玩攻略",
+   "title": "51家民宿、年均50万人次，天津蓟州石头村把采石场变成了周末目的地",
+   "wx_title": "51家民宿、50万人次，天津石头村周末要提前订",
+   "src_title": "机会藏在“石头”里（大国小村）",
+   "src_url": "http://paper.people.com.cn/rmrb/pc/content/202611/17/content_30191554.html",
+   "batch": "2026-11-18",
+   "mode": "article",
+   "pushed": true
+  },
+  {
+   "theme": "知识大学",
+   "title": "每天5到8杯白水，痛风复发风险降40%，酒和果汁才是大头",
+   "wx_title": "每天5到8杯白水，痛风复发风险降40%",
+   "src_title": "“医”说就懂｜痛风喝什么、不能喝什么？奶茶、咖啡、鸡尾酒、果汁、苏打水一次性讲透",
+   "src_url": "https://www.kepuchina.cn/article/articleinfo?business_type=100&classify=0&ar_id=762074",
+   "batch": "2026-11-18",
    "mode": "article",
    "pushed": true
   }
