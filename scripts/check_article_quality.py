@@ -29,7 +29,10 @@ THEME_GROUPS = {"美食": ("美食探店", "美食教程"),
                 "游玩攻略": ("游玩攻略",),
                 "知识大学": ("知识大学",)}
 BALANCE_MIN_PER_GROUP = 2   # 每族至少 2 篇
-BALANCE_MAX_SHARE = 0.5     # 任一族不超过总篇数的一半
+BALANCE_MAX_SHARE = 0.65    # 任一族不超过总篇数的 65%
+# 2026-11-07 用户明确要求：知识大学发太多，向美食探店/美食教程/游玩攻略倾斜。
+# 本轮配额 9/9/9/3 → 合并后「美食」18/30 = 60%，旧上限 0.5 会误杀，放宽到 0.65。
+# 周更 3+3 的场景仍是 4/4/4（33%），不受影响。
 
 
 def group_of(theme):
@@ -39,10 +42,15 @@ def group_of(theme):
     return None
 
 
-def check_theme_balance(date):
-    """两份稿（文章 + 贴图）合计的三大板块分布。不足/扎堆都算 FAIL。"""
+def check_theme_balance(date, daily2=False):
+    """两份稿（文章 + 贴图）合计的三大板块分布。不足/扎堆都算 FAIL。
+
+    2026-11-11 新增 daily2 模式：用户把每日任务合并成「一天 2 篇、不推贴图」，
+    此时不再把 -stickers 搭档算进来，也不要求三大板块各 ≥2（2 篇做不到），
+    改为：至少覆盖 2 个板块 + 知识大学最多 1 篇（保持板块倾斜）+ 单族占比 ≤65%。
+    """
     counts, total = {}, 0
-    for suffix in ('', '-stickers'):
+    for suffix in (('',) if daily2 else ('', '-stickers')):
         p = os.path.join(ROOT, 'drafts', date + suffix + '.json')
         if not os.path.exists(p):
             continue
@@ -58,15 +66,31 @@ def check_theme_balance(date):
         return {'total': 0, 'counts': {}, 'pass': True, 'checks': [('无稿件，跳过', True)]}
 
     checks = []
-    for g in THEME_GROUPS:
-        n = counts.get(g, 0)
-        checks.append(('%s %d 篇 ≥ %d' % (g, n, BALANCE_MIN_PER_GROUP),
-                       n >= BALANCE_MIN_PER_GROUP))
-    for g, n in counts.items():
-        if g is None:
-            continue
-        checks.append(('%s 占比 %.0f%% ≤ %.0f%%' % (g, 100.0 * n / total, 100 * BALANCE_MAX_SHARE),
-                       n <= total * BALANCE_MAX_SHARE))
+    if daily2:
+        covered = [g for g in THEME_GROUPS if counts.get(g, 0)]
+        checks.append(('覆盖板块 %d 个 ≥ 2（两篇不要撞同一族）' % len(covered), len(covered) >= 2))
+        n_know = counts.get('知识大学', 0)
+        checks.append(('知识大学 %d 篇 ≤ 1（板块倾斜）' % n_know, n_know <= 1))
+        for g, n in counts.items():
+            if g is None:
+                continue
+            checks.append(('%s 占比 %.0f%% ≤ %.0f%%' % (g, 100.0 * n / total, 100 * BALANCE_MAX_SHARE),
+                           n <= total * BALANCE_MAX_SHARE))
+    else:
+        # 小批次（total<=5，如用户明确要的 2 篇文章+2 篇贴图=4 篇）按 1/1/1 判定：
+        # 每族 ≥2 的数学下限在 4 篇批次里做不到（2+2+2=6），强行卡会误杀。
+        # 标准 6 篇批次（3 文章+3 贴图）仍按每族 ≥2 执行，规则不放宽。
+        # 上限 65% 保持不变；小批次靠「覆盖三族 + 占比≤65%」防扎堆。
+        min_per = 1 if total <= 5 else BALANCE_MIN_PER_GROUP
+        for g in THEME_GROUPS:
+            n = counts.get(g, 0)
+            checks.append(('%s %d 篇 ≥ %d' % (g, n, min_per),
+                           n >= min_per))
+        for g, n in counts.items():
+            if g is None:
+                continue
+            checks.append(('%s 占比 %.0f%% ≤ %.0f%%' % (g, 100.0 * n / total, 100 * BALANCE_MAX_SHARE),
+                           n <= total * BALANCE_MAX_SHARE))
     unknown = counts.get(None, 0)
     if unknown:
         checks.append(('未归类主题 %d 篇（theme 必须落在三族内）' % unknown, False))
@@ -156,6 +180,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--date', required=True)
     ap.add_argument('--drafts', default='')
+    ap.add_argument('--daily2', action='store_true',
+                    help='每日 2 篇模式：配平按「覆盖≥2 族 + 知识大学≤1」判定，忽略 -stickers 搭档')
     ap.add_argument('--json', action='store_true')
     args = ap.parse_args()
 
@@ -166,7 +192,7 @@ def main():
 
     results = check_drafts(drafts_path, load_slots(args.date))
     rendered, payloads = check_rendered(args.date, results)
-    balance = check_theme_balance(args.date)
+    balance = check_theme_balance(args.date, daily2=args.daily2)
 
     if args.json:
         print(json.dumps({'date': args.date, 'rules': RULES, 'articles': results,
