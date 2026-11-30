@@ -40,6 +40,23 @@ THEME_COLOR = {
 }
 DEFAULT_COLOR = (196, 69, 43)
 
+# ---- 贴图视觉规范常量（STICKER_SPEC，与 docs/贴图视觉规范.md 同步）----
+# P2（2026-10-26 落地）：把散落在代码里的画布/安全区/配色/字号/占位比抽成单一真相源，
+# 便于后续按真实点击/完读数据迭代，也让新批次天然带「套系感」。
+SPEC = {
+    "canvas": (1080, 1440),            # 3:4 竖版，信息流展示面积最大（横图会被压小）
+    "margin": 84,                      # 安全边距（内容不进边角，避让头像/标题栏）
+    "header_h": 92,                    # 顶栏（栏目胶囊 + 日期）预留高度
+    "footer_h": 116,                   # 底栏（@账号 + 页码水印）预留高度
+    "cover_band": (0.50, 0.895),       # 封面文案安全带（相对画面高度），避开顶部遮挡、底部留白
+    "cover_text_ratio_max": 0.40,      # 封面文字块占位上限，留白才有高级感
+    "fonts": {                         # 三级字号（P1-3 拉大层级）
+        "title": 62, "subtitle": 34, "corner_tag": 27,
+        "section": 40, "body": (28, 48), "tips": (30, 40), "hook": 37, "stamp": 24,
+    },
+    "watermark": {"page": 150, "pos": (W - 40, H - 200)},  # body 卡右下角大页码水印
+}
+
 # ---- 字体解析（跨平台）----
 # 2026-09-29 云端化改造：原实现硬编码 C:\Windows\Fonts\msyh*.ttc（微软雅黑）。
 # 云端沙箱是 Linux，既没有该路径，微软雅黑作为商业字体也不可随包分发，
@@ -295,10 +312,22 @@ def stamp(card, idx, total, account, dark=False, watermark=False):
            fill=soft, anchor="ra")
 
 
-def section_head(d, y, title, color):
+def section_head(d, y, title, color, badge=None):
+    # 竖条
     d.rounded_rectangle([MARGIN, y + 4, MARGIN + 8, y + 52], radius=4, fill=color)
-    d.text((MARGIN + 26, y), title, font=font(F_BOLD, 38), fill=INK)
-    y += 64
+    x = MARGIN + 26
+    # P1-1：序号徽标（主题色圆 + 中文圈号①，明确"第几节"，替代模糊页码水印）
+    if badge:
+        r = 22
+        d.ellipse([x, y + 2, x + 2 * r, y + 2 + 2 * r], fill=color)
+        d.text((x + r, y + 2 + r), badge, font=font(F_BOLD, 28), fill=WHITE, anchor="mm")
+        x += 2 * r + 16
+    # P1-2：主题色几何符号路标（替代彩色 emoji，PIL 渲染稳定，起同款视觉引导）
+    d.text((x, y), "◆", font=font(F_BOLD, 40), fill=color)
+    x += 50
+    # P1-3：小标题字号 38→40，与正文/角标拉开三级层级
+    d.text((x, y), title, font=font(F_BOLD, 40), fill=INK)
+    y += 66
     d.line([MARGIN, y, W - MARGIN, y], fill=(232, 220, 206), width=2)
     return y + 30
 
@@ -342,29 +371,88 @@ def card_cover(article, account, date_cn, img_src=None):
     d.text((MARGIN + 22, MARGIN + 8), article.get("theme", ""), font=f, fill=WHITE)
     d.text((W - MARGIN, MARGIN + 12), date_cn, font=font(F_REG, 25),
            fill=(255, 255, 255), anchor="ra")
-    # 标题
-    y = int(H * 0.60)
-    ft = font(F_BOLD, 58)
-    title = article.get("title", "")
-    lines = layout(title, ft, CW)
-    # 若标题超过3行则缩小字号
-    if len(lines) > 3:
-        ft = font(F_BOLD, 50)
-        lines = layout(title, ft, CW)
-    for ln in lines:
+    # P0：主题色角标胶囊（小红书最高点击元素之一，封面点击钩子）
+    ct = (article.get("corner_tag") or "").strip()
+    if ct:
+        fct = font(F_BOLD, 26)
+        ctw = fct.getlength(ct)
+        cty = MARGIN + 58
+        d.rounded_rectangle([MARGIN, cty, MARGIN + ctw + 44, cty + 46], radius=23, fill=WHITE)
+        d.text((MARGIN + 22, cty + 7), ct, font=fct, fill=color)
+    # ---------- P2：封面占位比控制 ----------
+    # 文案带一律落在下半部「安全带」内（顶部渐变压住、避让头像/标题栏），
+    # 并与底部账号行保持留白；长标题自动降字号，保证文字块占封面 ≤40%，留白充足。
+    title = (article.get("title", "") or "").strip()
+    hook = (article.get("cover_hook") or "").strip()
+    sub = (article.get("subtitle", "") or "").strip()
+
+    bt, bb = SPEC["cover_band"]
+    COVER_BAND_TOP = int(H * bt)        # 文案带起点（渐变足够深，白字可读）
+    COVER_BAND_BOTTOM = int(H * bb)     # 账号行之上留白
+    avail = COVER_BAND_BOTTOM - COVER_BAND_TOP
+
+    # 逐档选字号：先 62，放不下再降；同时保证标题最多 3 行、整块（钩子+标题+副+账号）不溢出
+    chosen = None
+    for size, lh in ((62, 78), (56, 72), (50, 66), (46, 60), (42, 56)):
+        ft = font(F_BOLD, size)
+        tlines = layout(title, ft, CW)
+        if len(tlines) > 3:
+            continue                    # 超过 3 行，继续降档
+        fsub = font(F_REG, 34)
+        sublines = layout(sub, fsub, CW) if sub else []
+        sub_h = (len(sublines) * 46 + 26) if sub else 0
+        hook_h = 58 if hook else 0
+        acc_h = 46
+        block = hook_h + len(tlines) * lh + 10 + sub_h + acc_h
+        if block <= avail:
+            chosen = (ft, lh, tlines, len(tlines))
+            break
+    if chosen is None:                  # 极端长标题兜底：最小档、标题截断到 3 行
+        size, lh = 42, 56
+        ft = font(F_BOLD, size)
+        tlines = layout(title, ft, CW)[:3]
+        chosen = (ft, lh, tlines, len(tlines))
+    ft, lh, tlines, ntitle = chosen
+
+    # 文案带在安全带内垂直居中 → 短标题天然留白，长标题不顶到底
+    fsub = font(F_REG, 34)
+    sublines = layout(sub, fsub, CW) if sub else []
+    sub_h = (len(sublines) * 46 + 26) if sub else 0
+    hook_h = 58 if hook else 0
+    acc_h = 46
+    block = hook_h + ntitle * lh + 10 + sub_h + acc_h
+    y = COVER_BAND_TOP + max(0, (avail - block) // 2)
+
+    # P0：封面数字/结果钩子行（标题上方高亮短句，3秒抓眼球）
+    if hook:
+        fh = font(F_BOLD, 37)
+        hy = y
+        hlw = fh.getlength(hook)
+        d.rounded_rectangle([MARGIN - 4, hy - 8, MARGIN + hlw + 22, hy + 50],
+                            radius=10, fill=(255, 214, 130))
+        d.text((MARGIN + 6, hy + 2), hook, font=fh, fill=(74, 44, 24))
+        y += 58
+    # P1-3：主标题（62 起，三级层级）
+    for ln in tlines:
         cx = MARGIN
         for ch, _ in ln:
             d.text((cx, y), ch, font=ft, fill=WHITE)
             cx += ft.getlength(ch)
-        y += 78
-    y += 8
-    # 副标题
-    fs = font(F_REG, 30)
-    sub = article.get("subtitle", "")
-    y = draw_rich(d, MARGIN, y, layout(sub, fs, CW), fs, 46, (238, 220, 205), (255, 200, 120)) + 26
-    # 账号
+        y += lh
+    y += 10
+    # 副标题（P1-3：字号 30→34）
+    y = draw_rich(d, MARGIN, y, layout(sub, fsub, CW), fsub, 46,
+                  (238, 220, 205), (255, 200, 120)) + 26
+    # 账号行
     d.ellipse([MARGIN, y + 8, MARGIN + 14, y + 22], fill=color)
-    d.text((MARGIN + 26, y), account + " · " + date_cn, font=font(F_BOLD, 26), fill=(240, 228, 214))
+    d.text((MARGIN + 26, y), account + " · " + date_cn,
+           font=font(F_BOLD, 26), fill=(240, 228, 214))
+    # P2：占位比自检（仅打印告警，不阻断渲染，供后续按数据迭代）
+    ratio = block / H
+    if ratio > SPEC["cover_text_ratio_max"]:
+        sys.stderr.write(
+            "[cover-ratio] 封面文案占 %.0f%% > %.0f%%（%s），建议缩短钩子/标题\n"
+            % (ratio * 100, SPEC["cover_text_ratio_max"] * 100, title[:20]))
     return card
 
 
@@ -396,7 +484,7 @@ def fit_text(paras, max_w, avail_h, sizes, gap_min, gap_max):
     return f, lh, blocks, gap, h_text + gap * n_gap
 
 
-def card_body(article, title, paras, account, date_cn, bg_path=None):
+def card_body(article, title, paras, account, date_cn, bg_path=None, badge=None):
     color = THEME_COLOR.get(article.get("theme", ""), DEFAULT_COLOR)
     card = bg_card(bg_path, "light") if bg_path else Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(card)
@@ -410,7 +498,7 @@ def card_body(article, title, paras, account, date_cn, bg_path=None):
         ((48, 82), (44, 74), (40, 67), (36, 61), (32, 54), (28, 48)),
         gap_min=26, gap_max=96)
     y = top + max(0, (avail - h_total) // 2)
-    y = section_head(d, y, title, color)
+    y = section_head(d, y, title, color, badge=badge)
     for i, b in enumerate(blocks):
         y = draw_rich(d, MARGIN, y, b, f, lh, INK, color)
         if i < len(blocks) - 1:
@@ -429,33 +517,35 @@ def card_tips(article, account, date_cn, bg_path=None):
     avail = bottom - top - TITLE_H
     tips = article.get("tips", [])
     chosen = None
-    for size, lh in ((36, 60), (33, 55), (30, 50), (27, 45)):
+    for size, lh in ((40, 66), (36, 60), (33, 55), (30, 50)):
         f = font(F_REG, size)
-        blocks = [layout(t, f, CW - 70) for t in tips]
+        blocks = [layout(t, f, CW - 74) for t in tips]
         h = sum(len(b) for b in blocks) * lh
-        if h + 34 * len(tips) <= avail:
+        if h + 40 * len(tips) <= avail:
             chosen = (f, lh, blocks)
             break
     if chosen is None:
-        f = font(F_REG, 27)
-        lh = 45
-        blocks = [layout(t, f, CW - 70) for t in tips]
+        f = font(F_REG, 30)
+        lh = 50
+        blocks = [layout(t, f, CW - 74) for t in tips]
         chosen = (f, lh, blocks)
     f, lh, blocks = chosen
     h_text = sum(len(b) for b in blocks) * lh
     n = max(len(tips), 1)
     step = int((avail - h_text) / n)
-    step = max(56, min(104, step))
+    step = max(64, min(120, step))
     h_total = h_text + step * n
     y = top + TITLE_H + max(0, (avail - h_total) // 2)
+    # P0：升级为「可截图收藏清单卡」：大字号 + 主题色方框对勾 + 行距拉大
     d.rounded_rectangle([MARGIN, top + 8, MARGIN + 10, top + 52], radius=3, fill=color)
-    d.text((MARGIN + 26, top), "划重点", font=font(F_BOLD, 44), fill=INK)
-    fnum = font(F_BOLD, 26)
-    for i, b in enumerate(blocks, 1):
-        cy = y + 4
-        d.ellipse([MARGIN, cy, MARGIN + 42, cy + 42], fill=color)
-        d.text((MARGIN + 21, cy + 19), str(i), font=fnum, fill=WHITE, anchor="mm")
-        draw_rich(d, MARGIN + 62, y, b, f, lh, INK, color)
+    d.text((MARGIN + 26, top), "◆", font=font(F_BOLD, 44), fill=color)
+    d.text((MARGIN + 26 + 50, top), "收藏清单", font=font(F_BOLD, 44), fill=INK)
+    for _i, b in enumerate(blocks, 1):
+        cy = y + 2
+        d.rounded_rectangle([MARGIN, cy, MARGIN + 46, cy + 46], radius=12, fill=color)
+        d.line([(MARGIN + 13, cy + 25), (MARGIN + 21, cy + 33)], fill=WHITE, width=5)
+        d.line([(MARGIN + 21, cy + 33), (MARGIN + 34, cy + 15)], fill=WHITE, width=5)
+        draw_rich(d, MARGIN + 64, y, b, f, lh, INK, color)
         y += len(b) * lh + step
     return card
 
@@ -627,8 +717,12 @@ def build_article(article, account, date, date_cn, outdir, related, with_tail=Fa
     if article.get("lead"):
         cards.append(("body", card_body(article, "开 唠", article["lead"],
                                         account, date_cn, next_relevant())))
-    # 正文：每节拆卡
+    # 正文：每节拆卡（P1-1：按小节序号生成序号徽标 ①②③…）
+    sec_idx = 0
     for sec in article.get("sections", []):
+        sec_idx += 1
+        badge = ("①②③④⑤⑥⑦⑧⑨"[sec_idx - 1]
+                 if sec_idx <= 9 else str(sec_idx))
         chunks = []
         for p in sec.get("p", []):
             chunks.extend(split_paragraph(p))
@@ -639,7 +733,7 @@ def build_article(article, account, date, date_cn, outdir, related, with_tail=Fa
             if buf and buf_len + len(c) > MAX_CARD_CHARS:
                 t = sec["h"] + ("（续）" if not first else "")
                 cards.append(("body", card_body(article, t, buf,
-                                                account, date_cn, next_relevant())))
+                                                account, date_cn, next_relevant(), badge)))
                 first = False
                 buf, buf_len = [], 0
             buf.append(c)
@@ -647,7 +741,7 @@ def build_article(article, account, date, date_cn, outdir, related, with_tail=Fa
         if buf:
             t = sec["h"] + ("（续）" if not first else "")
             cards.append(("body", card_body(article, t, buf,
-                                            account, date_cn, next_relevant())))
+                                            account, date_cn, next_relevant(), badge)))
     if article.get("tips"):
         cards.append(("tips", card_tips(article, account, date_cn, next_relevant())))
     # 用户要求（2026-09-28，长期有效）：贴图不单独出金句卡——一张卡只放一句话、

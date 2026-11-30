@@ -1,0 +1,58 @@
+name: 微信草稿箱推送（已停用·勿用代理）
+
+# 【2026-10-26 用户定调】代理路线实测不通：托管 runner 走 WECHAT_HTTPS_PROXY 推不进草稿箱。
+# 公众号草稿箱推送**只走本机言序连接器**（create_article → publish_article）；
+# 官方接口 wechat_draft_push.py 仅作本机备份（本机公网 IP 已在白名单），不上云。
+# 本文件保留只为记录历史方案与 self-hosted + 固定 IP 的备用路径，默认不要触发。
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_date:
+        description: "成稿日期 YYYY-MM-DD"
+        required: true
+        default: "2026-10-26"
+      rebuild_payload:
+        description: "1=从 drafts 重新生成 wechat_payload"
+        required: false
+        default: "0"
+
+permissions:
+  contents: read
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      WECHAT_APPID: ${{ secrets.WECHAT_APPID }}
+      WECHAT_APPSECRET: ${{ secrets.WECHAT_APPSECRET }}
+      WECHAT_HTTPS_PROXY: ${{ secrets.WECHAT_HTTPS_PROXY }}
+      PYTHONIOENCODING: utf-8
+      PYTHONUTF8: "1"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 依赖
+        run: pip install -r requirements.txt
+
+      - name: 生成 payload（可选）
+        if: inputs.rebuild_payload == '1'
+        run: |
+          D="${{ inputs.run_date }}"
+          python scripts/build_yanxu_payload.py --drafts "drafts/$D.json" \
+            --mode article --local-images --out "wechat_payload/$D"
+          python scripts/build_yanxu_payload.py --drafts "drafts/$D-stickers.json" \
+            --mode stickers --local-images --out "wechat_payload/$D"
+
+      - name: 微信通道自检
+        run: python scripts/wechat_draft_push.py --check
+
+      - name: 推草稿箱（6 篇）
+        run: python scripts/wechat_draft_push.py --payload-dir "wechat_payload/${{ inputs.run_date }}"

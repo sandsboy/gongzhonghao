@@ -1,0 +1,6 @@
+{
+ "schema": 1,
+ "history": {},
+ "updated": "",
+ "_readme": "这是空模板。真实 state/daily_state.json 由 scripts/daily_guard.py 在首次运行时自动创建，已加入 .gitignore，不入库。如需从模板初始化：cp state/daily_state.example.json state/daily_state.json"
+}

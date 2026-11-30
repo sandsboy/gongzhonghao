@@ -144,16 +144,30 @@ def read_image(src, payload_path=""):
     raise FileNotFoundError("找不到本地图片：%s" % s)
 
 
+def _proxy_url():
+    return (os.environ.get("WECHAT_HTTPS_PROXY") or os.environ.get("HTTPS_PROXY") or "").strip()
+
+
+def _urlopen(req, timeout):
+    proxy = _proxy_url()
+    if proxy:
+        opener = urllib.request.build_opener(
+            urllib.request.ProxyHandler({"http": proxy, "https": proxy})
+        )
+        return opener.open(req, timeout=timeout)
+    return urllib.request.urlopen(req, timeout=timeout)
+
+
 def http_json(url, data=None, timeout=30):
     body = json.dumps(data, ensure_ascii=False).encode("utf-8") if data is not None else None
     req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+    with _urlopen(req, timeout=timeout) as r:
         return json.loads(r.read().decode("utf-8"))
 
 
 def http_get_bytes(url, timeout=60):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+    with _urlopen(req, timeout=timeout) as r:
         return r.read()
 
 
@@ -172,7 +186,7 @@ def http_multipart(url, fields, file_bytes, filename, content_type="image/jpeg",
     req = urllib.request.Request(
         url, data=buf.getvalue(),
         headers={"Content-Type": "multipart/form-data; boundary=" + boundary})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+    with _urlopen(req, timeout=timeout) as r:
         return json.loads(r.read().decode("utf-8"))
 
 
@@ -529,6 +543,9 @@ def main():
         return 2
 
     print("AppID: %s...%s" % (appid[:6], appid[-4:]))
+    px = _proxy_url()
+    if px:
+        print("HTTPS 代理：已设置（WECHAT_HTTPS_PROXY / HTTPS_PROXY）")
     r = get_token(appid, secret)
     if "access_token" not in r:
         code = r.get("errcode")

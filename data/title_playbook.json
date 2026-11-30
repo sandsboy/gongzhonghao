@@ -93,6 +93,20 @@
       "source": "learned"
     },
     {
+      "id": "crowd_pain_number",
+      "name": "人群痛点数字结果",
+      "template": "「谁/什么人群」+「痛点短句」+「数字」+「可感知结果」",
+      "themes": [
+        "美食探店",
+        "知识大学",
+        "美食教程",
+        "游玩攻略"
+      ],
+      "source": "learned",
+      "learned_at": "2026-10-26",
+      "note": "结构槽位归纳，非转载任一现成标题"
+    },
+    {
       "id": "guard_warning",
       "name": "守护警示",
       "template": "在「人文场景」搞「不当打卡」？勿使「珍贵载体」沦为「贬义标签」",
@@ -101,6 +115,59 @@
         "知识大学"
       ],
       "learned_at": "2026-10-16",
+      "source": "learned"
+    },
+    {
+      "id": "suspense_question",
+      "name": "悬念反问",
+      "template": "从「热点产品/说法」到「争议功效」，真的有效吗？",
+      "themes": [
+        "知识大学",
+        "美食教程"
+      ],
+      "learned_at": "2026-10-26",
+      "source": "learned"
+    },
+    {
+      "id": "parallel_locale",
+      "name": "对仗铺陈",
+      "template": "「时令/色彩」+「地域名」+「景」好，「烟火/文脉」+「韵味」长",
+      "themes": [
+        "游玩攻略"
+      ],
+      "learned_at": "2026-10-26",
+      "source": "learned"
+    },
+    {
+      "id": "symbol_reveal",
+      "name": "符号揭秘",
+      "template": "N个「意象/相遇」背后，藏着「城市名」的「季节/产业」答案！",
+      "themes": [
+        "游玩攻略"
+      ],
+      "learned_at": "2026-10-26",
+      "source": "learned"
+    },
+    {
+      "id": "enable_transform",
+      "name": "赋能转化",
+      "template": "让「领域对象」成长为「宏观价值」（「权威栏目」）",
+      "themes": [
+        "知识大学"
+      ],
+      "learned_at": "2026-10-26",
+      "source": "learned"
+    },
+    {
+      "id": "term_action",
+      "name": "节气实操",
+      "template": "「节气名」这样过：「民俗动作一」「民俗动作二」，适应「季节转折」",
+      "themes": [
+        "美食教程",
+        "知识大学",
+        "游玩攻略"
+      ],
+      "learned_at": "2026-10-26",
       "source": "learned"
     }
   ],

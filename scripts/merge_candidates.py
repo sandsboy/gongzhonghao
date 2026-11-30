@@ -29,6 +29,8 @@ SOURCES = [
     ('candidates_kp', '科普中国'),
     ('candidates_wx', '中国天气网'),
     ('candidates_ct', '中国旅游报'),
+    ('candidates_cn', '中国新闻网'),
+    ('candidates_ccdy', '中国文化报'),
 ]
 
 

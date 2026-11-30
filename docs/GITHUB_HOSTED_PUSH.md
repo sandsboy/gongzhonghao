@@ -1,5 +1,11 @@
 # GitHub 托管 runner 推公众号草稿箱
 
+> **已废弃（2026-10-26 用户定调）**：代理路线实测不通，托管 runner 通过
+> `WECHAT_HTTPS_PROXY` 仍推不进草稿箱。**草稿箱推送统一走本机「言序」连接器**
+> （`list_wechat_accounts` → `create_article` → `publish_article`），
+> 官方接口 `wechat_draft_push.py` 只作本机备份（本机公网 IP 已在白名单）。
+> 本文件仅作历史记录，**不要再用代理方案，也不要为此买代理**。
+
 > **非主流程**：当前产品目标为 Actions 定时 **成稿入库**（见 README），不再依赖推草稿箱。下文仅供仍想用官方接口推送时参考。
 
 # GitHub 托管 runner 推公众号草稿箱（可选）
@@ -12,6 +18,8 @@
 4. 建议配置 `IMAGE_API_*`，否则长文可能缺封面（会尝试 `assets/bg` 兜底图）
 
 ## 手动验收
+
+**只推草稿箱（Secret 已在 GitHub Actions）**：Actions → **「微信草稿箱推送」** → Run workflow，填 `run_date`（如 `2026-10-26`）。未提交 `wechat_payload/` 时勾选 `rebuild_payload=1`。
 
 Actions →「人民日报周更·云端备料」→ Run workflow，可选填 `run_date`。
 
