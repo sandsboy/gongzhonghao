@@ -27,6 +27,12 @@ category: writing
 
 **唯一权威去重库 = `人民日报日报/data/pushed_articles.json` 的 `items[].title`**；兜底并集 = 所有 `人民日报日报/wechat_payload/*/_push_result*.json` 的 title。
 
+> **2026-12-03 用户硬规则**：言序里已有的文章一律视为已推、绝不重复推送。去重库已扩成**五源并集**
+> （本机库 + 仓库 daily 库 + 全部 push_result + 全部 payload 标题 + MCP 清单，共 **166 条**），
+> 并同步到仓库根 `data/pushed_articles.json` 与 `daily/data/pushed_articles.json` 两处。
+> **换电脑先 `git pull`**，选稿前跑 `python scripts/sync_pushed_articles.py --check`（缺失必须为 0），
+> 绝不要从零重建去重库——那会把 166 篇已推稿重新变成「可推」。
+
 - 从任何来源拿到候选标题后，**先跑去重脚本**，命中即淘汰：
 
 ```bash
