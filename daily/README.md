@@ -68,7 +68,7 @@ prompt 直接复制 [`automation/prompt.md`](automation/prompt.md) 里的代码�
 | `docs/写作与交付规范-合并版.md` | V1 存档，不作执行依据 |
 | `docs/skills/` | 项目自有 `viral-title` / `viral-writing` |
 | `skills/shuorenhua/` | vendor 的说人话 v2.7（4 个官方运行时文件），**不依赖目标电脑另装 skill** |
-| `scripts/` | 生效链路脚本（30 个，白名单，已排除一次性修复脚本与凭据临时文件） |
+| `scripts/` | 生效链路脚本（31 个，白名单，已排除一次性修复脚本与凭据临时文件；含去重库合并/校验 `sync_pushed_articles.py`） |
 | `data/used_topics.json` | 历史素材原题去重表（选题阶段排除） |
 | `data/pushed_articles.json` | 已推标题去重库（`_yx_push.js` 发布前硬闸门） |
 | `state/daily_state.example.json` | 每日幂等状态空模板；真实状态不入库 |
@@ -109,6 +109,15 @@ prompt 直接复制 [`automation/prompt.md`](automation/prompt.md) 里的代码�
 > 另一台电脑先 `git pull` 再跑，否则可能重复推同一选题。
 > 第三层状态是本机文件、不入库，所以换电脑不会误判「今天已推过」；
 > 若确实要在本机当天重跑，用 `python scripts/daily_guard.py reset --date <今天>`。
+
+**2026-12-03 补充（用户硬要求）：言序里已有的文章一律视为已推，不许重复推。**
+
+- 去重库已扩成五源并集（本机库 + 仓库 daily 库 + 全部 `push_result` + 全部 payload 标题 + MCP 清单），
+  共 **166 条**，并同时写入仓库根 `data/pushed_articles.json` 和本目录 `daily/data/pushed_articles.json`。
+- 换电脑先 `git pull`；写稿/推送前跑 `python scripts/sync_pushed_articles.py --check`，两处「缺失」必须为 0；
+  有缺失先 `--write` 再 commit + push。**绝不要从零开始重建去重库**（那会把 166 篇已推稿重新变成「可推」）。
+- 标题归一化与 `_yx_push.js` 一致：去掉 `[\s，,。!！?？:：、≠=]` 后比较。
+- 言序没有删除/改稿工具：重复 `publish_article` 会让草稿箱多一条。确需重推必须改标题加后缀并说明原因，旧稿由用户自行删。
 
 ---
 

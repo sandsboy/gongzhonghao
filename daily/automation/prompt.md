@@ -18,7 +18,7 @@ Python：python（Windows 可用 py -3），需已安装 Pillow；Node 18+。
 - 输出 DUE 或 STALE（退出码 10）：继续，并马上运行 `python scripts/daily_guard.py begin` 占坑防并发。
 状态文件 state/daily_state.json，running 超过 90 分钟视为死锁可重入。软件打开后调度器恢复，每小时巡检一次，当天没推就自动补跑，不需要用户喊。
 
-【1 备料】读 docs/写作与交付规范-V2.md（当前生效 V2.2 五套 skill 合并版，含第 5A 节改稿保真规则）、skills/shuorenhua/SKILL.md（说人话 v2.7，只在改稿阶段生效）、data/used_topics.json（历史素材原题必须排除）、data/pushed_articles.json。用当天日期 D（YYYY-MM-DD）重抓七源：scripts/ 下 rmrb_fetch.py、jkb_fetch.py、kp_fetch.py、wx_fetch.py、ct_fetch.py、cn_fetch.py、ccdy_fetch.py 各带 --date D，失败跳源不中断；再跑 merge_candidates.py --date D --days 5。
+【1 备料】先跑 `python scripts/sync_pushed_articles.py --check` 校验去重库，两处「缺失」必须为 0（言序里已有的文章一律算已推，绝不重复推送）；有缺失先 --write 再 git commit/push，绝不从零重建去重库。然后读 docs/写作与交付规范-V2.md（当前生效 V2.2 五套 skill 合并版，含第 5A 节改稿保真规则）、skills/shuorenhua/SKILL.md（说人话 v2.7，只在改稿阶段生效）、data/used_topics.json（历史素材原题必须排除）、data/pushed_articles.json（166 条已推标题，选题阶段就要排除）。用当天日期 D（YYYY-MM-DD）重抓七源：scripts/ 下 rmrb_fetch.py、jkb_fetch.py、kp_fetch.py、wx_fetch.py、ct_fetch.py、cn_fetch.py、ccdy_fetch.py 各带 --date D，失败跳源不中断；再跑 merge_candidates.py --date D --days 5。
 
 【2 选题 2 篇】从 candidates_merged/D.json 挑 2 个与 used_topics.json 不重复、有硬事实的选题。板块优先「美食探店 / 美食教程 / 游玩攻略」，知识大学最多 1 篇，两篇不要撞同一族；排除政策、社论、政务软文（推介会/交流会/获批/立项等）。当天素材不足宁可少推，不凑水文。
 
