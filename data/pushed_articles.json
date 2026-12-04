@@ -1,11 +1,13 @@
 {
   "schema": 1,
-  "updated": "2026-12-04T12:05:10",
+  "updated": "2026-12-04T12:07:20",
   "note": "所有已推送 / 已建稿标题的权威去重库。来源：local_db + repo_daily_db + push_result + payload + mcp_manifest。归一化和 _yx_push.js 一致：去掉 [\\s，,。!！?？:：、≠=] 后比较。任何推送前必须先查此库。",
   "items": [
     {
       "title": "别再被“素中之荤”骗了：泡发木耳的蛋白质不如娃娃菜",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-09-28",
@@ -14,6 +16,8 @@
     {
       "title": "同一盒“无糖月饼”，有人没事有人拉肚子",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-09-28",
@@ -22,6 +26,8 @@
     {
       "title": "草原天路的秋天：320公里廊道、9000只遗鸥",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-09-28",
@@ -30,6 +36,8 @@
     {
       "title": "七种豆腐怎么挑？看懂凝固剂就不会买错",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-09-29",
@@ -38,6 +46,8 @@
     {
       "title": "两千年前的贵族就在吃烧烤了",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-09-29",
@@ -46,6 +56,8 @@
     {
       "title": "国庆带娃自驾，交警提醒的三件事",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-09-29",
@@ -54,6 +66,8 @@
     {
       "title": "秋分已过，秋天走到哪儿了？",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-09-29",
@@ -62,6 +76,8 @@
     {
       "title": "90%家属踩雷，骨髓抑制期这样吃",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-09-30",
@@ -70,6 +86,8 @@
     {
       "title": "内需超八成，吃喝为何还保守",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-09-30",
@@ -78,6 +96,8 @@
     {
       "title": "158万人涌进呼伦贝尔赏秋",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-10-09",
@@ -86,6 +106,8 @@
     {
       "title": "600座骑楼186场戏，这座古镇在拼",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-10-09",
@@ -94,6 +116,8 @@
     {
       "title": "7篇章90分钟，苗寨这一桌吃出千年",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-10-09",
@@ -102,6 +126,8 @@
     {
       "title": "土榨油香，但风险也真不小",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-10-09",
@@ -110,6 +136,8 @@
     {
       "title": "血压不高就没事？三个数字一起管",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-10-09",
@@ -118,6 +146,8 @@
     {
       "title": "158万人涌进呼伦贝尔吃秋天的草",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-10-12",
@@ -126,6 +156,8 @@
     {
       "title": "4种火锅汤底怎么挑？配错食材全白搭",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-10-12",
@@ -134,6 +166,8 @@
     {
       "title": "一根藤椒出圈，四川洪雅把麻香做成生意",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-10-12",
@@ -142,6 +176,8 @@
     {
       "title": "土榨油那么香，为什么不能多吃",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-10-12",
@@ -150,6 +186,8 @@
     {
       "title": "痛风饮食红绿灯：这几样老年人别碰",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-10-12",
@@ -158,6 +196,8 @@
     {
       "title": "25元一份炸松肉，老字号拿捏年轻人",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-10-16",
@@ -166,6 +206,8 @@
     {
       "title": "8所学校零近视，靠的是这3件小事",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-10-16",
@@ -174,6 +216,8 @@
     {
       "title": "一片茶叶泡出全县生意，安化秋天挤爆了",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-10-16",
@@ -182,6 +226,8 @@
     {
       "title": "买油只看价格？7个指标看懂再下手",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-10-16",
@@ -190,6 +236,8 @@
     {
       "title": "茶宴茶径茶戏，武夷山把茶玩明白了",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-10-16",
@@ -198,6 +246,8 @@
     {
       "title": "酒精杀不死诺如病毒？这8条流言别再信",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-10-16",
@@ -206,6 +256,8 @@
     {
       "title": "45到55岁，别用“更年期”打发她",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-10-19",
@@ -214,6 +266,8 @@
     {
       "title": "80℃假沸的豆浆，才是早餐的坑",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-10-19",
@@ -222,6 +276,8 @@
     {
       "title": "全球一半人带着它，菌可能藏在牙缝",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-10-19",
@@ -230,6 +286,8 @@
     {
       "title": "5个伤血管的习惯，很多人天天在做",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-10-20",
@@ -238,6 +296,8 @@
     {
       "title": "一片叶子，把安化泡成全域旅游",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-10-20",
@@ -246,6 +306,8 @@
     {
       "title": "咖啡课开到田里，700亩基地当教室",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-10-20",
@@ -254,6 +316,8 @@
     {
       "title": "穿外骨骼爬香山，上坡能省20%到30%",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-10-20",
@@ -262,6 +326,8 @@
     {
       "title": "重阳这口甜酒，等半年才开缸",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-10-20",
@@ -270,6 +336,8 @@
     {
       "title": "香蕉长黑斑能不能吃？分清这3种",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-10-20",
@@ -278,6 +346,8 @@
     {
       "title": "吉林金秋：29家景区免票+72条公交免费",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-10-23",
@@ -286,6 +356,8 @@
     {
       "title": "开封菊花节：330万盆菊+菊味美食",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-10-23",
@@ -294,6 +366,8 @@
     {
       "title": "手搓微缩博物馆：拼完直呼上头",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-10-23",
@@ -302,6 +376,8 @@
     {
       "title": "石台夜游：3000米溶洞配国风夜市",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-10-23",
@@ -310,6 +386,8 @@
     {
       "title": "霜降食柿拔萝卜：怎么挑怎么存",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload"
       ],
       "at": "2026-10-23",
@@ -1414,6 +1492,8 @@
     {
       "title": "150家民宿七成满，宜兴8个村各有秋天",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "push_result",
         "payload"
       ],
@@ -1425,6 +1505,8 @@
     {
       "title": "3万家店不敢挂名，嵊州蒸出双百亿",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "push_result",
         "payload"
       ],
@@ -1436,6 +1518,8 @@
     {
       "title": "一斤几分钱的硫磺，让鲜笋多放两个月",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "push_result",
         "payload"
       ],
@@ -1522,6 +1606,7 @@
       "title": "烂姜会致癌？500 mg/kg 没那么吓人",
       "sources": [
         "local_db",
+        "repo_daily_db",
         "push_result",
         "payload"
       ],
@@ -1534,6 +1619,7 @@
       "title": "3000元女包、3架无人机，西兴隆街怎么逛",
       "sources": [
         "local_db",
+        "repo_daily_db",
         "push_result",
         "payload"
       ],
@@ -1545,6 +1631,8 @@
     {
       "title": "熬干一锅饮料只剩黑渣，测不出糖",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "push_result",
         "payload"
       ],
@@ -1556,6 +1644,7 @@
     {
       "title": "40万人次进瑞金古村，老屋成了摄影棚",
       "sources": [
+        "local_db",
         "repo_daily_db"
       ],
       "info_id": "yx5020261117910452467010705408",
@@ -1566,6 +1655,7 @@
     {
       "title": "广东男子半年减25斤，土豆是主食不是家常菜",
       "sources": [
+        "local_db",
         "repo_daily_db"
       ],
       "info_id": "yx5020261117910452531800206336",
@@ -1576,6 +1666,7 @@
     {
       "title": "51家民宿、50万人次，天津石头村周末要提前订",
       "sources": [
+        "local_db",
         "repo_daily_db"
       ],
       "info_id": "yx5020261118910832528343706624",
@@ -1586,6 +1677,7 @@
     {
       "title": "每天5到8杯白水，痛风复发风险降40%",
       "sources": [
+        "local_db",
         "repo_daily_db"
       ],
       "info_id": "yx5020261118910832592155418624",
@@ -1596,6 +1688,7 @@
     {
       "title": "48公顷矿坑开出翡翠湖，18.7万人来打卡",
       "sources": [
+        "local_db",
         "repo_daily_db"
       ],
       "info_id": "yx5020261119911175349550459904",
@@ -1606,6 +1699,7 @@
     {
       "title": "冰箱不是保险箱：剩菜2天，冻肉按月份清",
       "sources": [
+        "local_db",
         "repo_daily_db"
       ],
       "info_id": "yx5020261119911175424221224960",
@@ -1616,6 +1710,8 @@
     {
       "title": "摸着冰就安全？冷链4个坑",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "push_result",
         "payload"
       ],
@@ -1627,6 +1723,8 @@
     {
       "title": "电车续航打对折，暖风偷走54%",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "push_result",
         "payload"
       ],
@@ -1638,6 +1736,8 @@
     {
       "title": "立冬这样过：饺子黄酒姜母鸭",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "push_result",
         "payload"
       ],
@@ -1649,6 +1749,8 @@
     {
       "title": "顿顿粗粮≠健康，25%是关键",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "push_result",
         "payload"
       ],
@@ -1661,6 +1763,7 @@
       "title": "剔骨鸭把肉完整留在皮上，刀功才是灵魂",
       "sources": [
         "local_db",
+        "repo_daily_db",
         "push_result",
         "payload"
       ],
@@ -1673,6 +1776,7 @@
       "title": "10℃温差，深秋流感防护密码",
       "sources": [
         "local_db",
+        "repo_daily_db",
         "push_result",
         "payload"
       ],
@@ -1685,6 +1789,7 @@
       "title": "每6颗青花椒有1颗产自这里，重庆江津把“麻”做成狂欢",
       "sources": [
         "local_db",
+        "repo_daily_db",
         "push_result",
         "payload"
       ],
@@ -1697,6 +1802,7 @@
       "title": "断碳掉的3斤是水，不是脂肪",
       "sources": [
         "local_db",
+        "repo_daily_db",
         "push_result",
         "payload"
       ],
@@ -1709,6 +1815,7 @@
       "title": "20块一只的烤鸡，到底能不能放心吃",
       "sources": [
         "local_db",
+        "repo_daily_db",
         "push_result",
         "payload"
       ],
@@ -1721,6 +1828,7 @@
       "title": "全球首个露营旅游国标，写清营地该有什么",
       "sources": [
         "local_db",
+        "repo_daily_db",
         "push_result",
         "payload"
       ],
@@ -1733,6 +1841,7 @@
       "title": "村口咖啡馆一天2000人，一个村150家民宿：宜兴周边游火了",
       "sources": [
         "local_db",
+        "repo_daily_db",
         "push_result",
         "payload"
       ],
@@ -1745,6 +1854,7 @@
       "title": "3公里骑楼当舞台，开平古镇藏了186场戏",
       "sources": [
         "local_db",
+        "repo_daily_db",
         "push_result",
         "payload"
       ],
@@ -1757,6 +1867,7 @@
       "title": "90岁还能小跑开球，这份抗衰清单普通人能抄",
       "sources": [
         "local_db",
+        "repo_daily_db",
         "push_result",
         "payload"
       ],
@@ -1769,6 +1880,7 @@
       "title": "被狗咬后怎么第一时间处理，别做错这步",
       "sources": [
         "local_db",
+        "repo_daily_db",
         "push_result",
         "payload"
       ],
@@ -1781,6 +1893,7 @@
       "title": "3000座汉墓3000万人次，徐州把汉朝过成日常",
       "sources": [
         "local_db",
+        "repo_daily_db",
         "payload",
         "mcp_manifest"
       ],
@@ -1793,6 +1906,7 @@
       "title": "4块钱早餐管10年，运城27万份熬出烟火气",
       "sources": [
         "local_db",
+        "repo_daily_db",
         "payload",
         "mcp_manifest"
       ],
@@ -1805,6 +1919,7 @@
       "title": "5000年前的“猪头龙身”，被辽宁人选成了省博门面",
       "sources": [
         "local_db",
+        "repo_daily_db",
         "payload",
         "mcp_manifest"
       ],
@@ -1817,6 +1932,7 @@
       "title": "72道工序10万创客，景德镇凭啥还活着",
       "sources": [
         "local_db",
+        "repo_daily_db",
         "payload",
         "mcp_manifest"
       ],
@@ -1829,6 +1945,7 @@
       "title": "8000年前就酿酒调味，中原餐桌底牌掀了",
       "sources": [
         "local_db",
+        "repo_daily_db",
         "payload",
         "mcp_manifest"
       ],
@@ -1841,6 +1958,7 @@
       "title": "8年百香果，河池乍洞烟火气",
       "sources": [
         "local_db",
+        "repo_daily_db",
         "payload",
         "mcp_manifest"
       ],
@@ -1853,6 +1971,7 @@
       "title": "90万租3座老厝，汕头这锅鸡煲炖出南洋味",
       "sources": [
         "local_db",
+        "repo_daily_db",
         "payload",
         "mcp_manifest"
       ],
@@ -1865,6 +1984,7 @@
       "title": "一把盐腌上千年，平遥把老手艺做成23亿",
       "sources": [
         "local_db",
+        "repo_daily_db",
         "payload",
         "mcp_manifest"
       ],
@@ -1877,6 +1997,7 @@
       "title": "秋天最该做的4件小事，专家一次讲清",
       "sources": [
         "local_db",
+        "repo_daily_db",
         "payload",
         "mcp_manifest"
       ],
@@ -1889,6 +2010,7 @@
       "title": "血压70%时间达标，脑出血的底牌摊开了讲",
       "sources": [
         "local_db",
+        "repo_daily_db",
         "payload",
         "mcp_manifest"
       ],
@@ -1898,148 +2020,160 @@
       "batch": "2026-11-30"
     },
     {
-      "title": "淮海中路这站别急着走，地铁口直通的逛吃线给你排好了",
-      "account": "4020260929892700078802757632",
-      "info_id": "yx5020261204916617891653442560",
-      "at": "2026-12-04T09:15:08",
-      "batch": "2026-12-04-original",
-      "sources": [
-        "local_db",
-        "payload",
-        "mcp_publish"
-      ]
-    },
-    {
       "title": "12月这些景区免门票，但观光车还得另掏钱",
-      "account": "4020260929892700078802757632",
-      "info_id": "yx5020261204916618036889607168",
-      "at": "2026-12-04T09:15:08",
-      "batch": "2026-12-04-original",
       "sources": [
         "local_db",
+        "repo_daily_db",
         "payload",
-        "mcp_publish"
-      ]
+        "mcp_manifest"
+      ],
+      "info_id": "yx5020261204916618036889607168",
+      "account": "4020260929892700078802757632",
+      "at": "2026-12-04T09:15:08",
+      "batch": "2026-12-04-original"
     },
     {
       "title": "两千块的羽绒服充绒86克，问题出在哪",
-      "account": "4020260929892700078802757632",
+      "sources": [
+        "local_db",
+        "repo_daily_db",
+        "payload",
+        "mcp_manifest"
+      ],
       "info_id": "yx5020261204916618260836079616",
+      "account": "4020260929892700078802757632",
       "at": "2026-12-04T09:15:08",
-      "batch": "2026-12-04-original",
-      "sources": [
-        "local_db",
-        "payload",
-        "mcp_publish"
-      ]
+      "batch": "2026-12-04-original"
     },
     {
-      "title": "72道工序、10万创客：景德镇凭什么还活着",
-      "account": "4020260929892700078802757632",
-      "info_id": "yx5020261204916659711468982272",
-      "at": "2026-12-04T12:05:10",
-      "batch": "2026-12-04-b2",
+      "title": "淮海中路这站别急着走，地铁口直通的逛吃线给你排好了",
       "sources": [
         "local_db",
+        "repo_daily_db",
         "payload",
-        "mcp_publish"
-      ]
-    },
-    {
-      "title": "4块钱一顿管了10年，运城把27万份早餐熬成全城热乎事",
+        "mcp_manifest"
+      ],
+      "info_id": "yx5020261204916617891653442560",
       "account": "4020260929892700078802757632",
-      "info_id": "yx5020261204916659927316257792",
-      "at": "2026-12-04T12:05:10",
-      "batch": "2026-12-04-b2",
-      "sources": [
-        "local_db",
-        "payload",
-        "mcp_publish"
-      ]
-    },
-    {
-      "title": "8000年前河南人就在酿酒调味，考古掀了中原餐桌的底牌",
-      "account": "4020260929892700078802757632",
-      "info_id": "yx5020261204916660072485311488",
-      "at": "2026-12-04T12:05:10",
-      "batch": "2026-12-04-b2",
-      "sources": [
-        "local_db",
-        "payload",
-        "mcp_publish"
-      ]
-    },
-    {
-      "title": "血压70%时间要达标，神经内科专家把脑出血底牌摊开讲",
-      "account": "4020260929892700078802757632",
-      "info_id": "yx5020261204916660241016640512",
-      "at": "2026-12-04T12:05:10",
-      "batch": "2026-12-04-b2",
-      "sources": [
-        "local_db",
-        "payload",
-        "mcp_publish"
-      ]
-    },
-    {
-      "title": "一块肉一把盐腌了上千年，山西平遥把老手艺炖成了23亿的大生意",
-      "account": "4020260929892700078802757632",
-      "info_id": "yx5020261204916660402824499200",
-      "at": "2026-12-04T12:05:10",
-      "batch": "2026-12-04-b2",
-      "sources": [
-        "local_db",
-        "payload",
-        "mcp_publish"
-      ]
+      "at": "2026-12-04T09:15:08",
+      "batch": "2026-12-04-original"
     },
     {
       "title": "3000座汉墓3000万人次，徐州把汉朝过成了日常",
-      "account": "4020260929892700078802757632",
+      "sources": [
+        "local_db",
+        "repo_daily_db",
+        "payload",
+        "mcp_manifest"
+      ],
       "info_id": "yx5020261204916660564024184832",
+      "account": "4020260929892700078802757632",
       "at": "2026-12-04T12:05:10",
-      "batch": "2026-12-04-b2",
-      "sources": [
-        "local_db",
-        "payload",
-        "mcp_publish"
-      ]
+      "batch": "2026-12-04-b2"
     },
     {
-      "title": "球票千万别扔！41760人看完球，票根在沈阳吃出六五折",
-      "account": "4020260929892700078802757632",
-      "info_id": "yx5020261204916660732039615488",
-      "at": "2026-12-04T12:05:10",
-      "batch": "2026-12-04-b2",
+      "title": "4块钱一顿管了10年，运城把27万份早餐熬成全城热乎事",
       "sources": [
         "local_db",
+        "repo_daily_db",
         "payload",
-        "mcp_publish"
-      ]
+        "mcp_manifest"
+      ],
+      "info_id": "yx5020261204916659927316257792",
+      "account": "4020260929892700078802757632",
+      "at": "2026-12-04T12:05:10",
+      "batch": "2026-12-04-b2"
     },
     {
-      "title": "马来西亚小哥90万租下汕头3座老厝，炖出一锅下南洋鸡煲",
-      "account": "4020260929892700078802757632",
-      "info_id": "yx5020261204916660907105669120",
-      "at": "2026-12-04T12:05:10",
-      "batch": "2026-12-04-b2",
+      "title": "72道工序、10万创客：景德镇凭什么还活着",
       "sources": [
         "local_db",
+        "repo_daily_db",
         "payload",
-        "mcp_publish"
-      ]
+        "mcp_manifest"
+      ],
+      "info_id": "yx5020261204916659711468982272",
+      "account": "4020260929892700078802757632",
+      "at": "2026-12-04T12:05:10",
+      "batch": "2026-12-04-b2"
+    },
+    {
+      "title": "8000年前河南人就在酿酒调味，考古掀了中原餐桌的底牌",
+      "sources": [
+        "local_db",
+        "repo_daily_db",
+        "payload",
+        "mcp_manifest"
+      ],
+      "info_id": "yx5020261204916660072485311488",
+      "account": "4020260929892700078802757632",
+      "at": "2026-12-04T12:05:10",
+      "batch": "2026-12-04-b2"
+    },
+    {
+      "title": "一块肉一把盐腌了上千年，山西平遥把老手艺炖成了23亿的大生意",
+      "sources": [
+        "local_db",
+        "repo_daily_db",
+        "payload",
+        "mcp_manifest"
+      ],
+      "info_id": "yx5020261204916660402824499200",
+      "account": "4020260929892700078802757632",
+      "at": "2026-12-04T12:05:10",
+      "batch": "2026-12-04-b2"
     },
     {
       "title": "台州12天诗会、武汉22天京剧节：秋天行程替你排好了",
-      "account": "4020260929892700078802757632",
-      "info_id": "yx5020261204916661065163821056",
-      "at": "2026-12-04T12:05:10",
-      "batch": "2026-12-04-b2",
       "sources": [
         "local_db",
+        "repo_daily_db",
         "payload",
-        "mcp_publish"
-      ]
+        "mcp_manifest"
+      ],
+      "info_id": "yx5020261204916661065163821056",
+      "account": "4020260929892700078802757632",
+      "at": "2026-12-04T12:05:10",
+      "batch": "2026-12-04-b2"
+    },
+    {
+      "title": "球票千万别扔！41760人看完球，票根在沈阳吃出六五折",
+      "sources": [
+        "local_db",
+        "repo_daily_db",
+        "payload",
+        "mcp_manifest"
+      ],
+      "info_id": "yx5020261204916660732039615488",
+      "account": "4020260929892700078802757632",
+      "at": "2026-12-04T12:05:10",
+      "batch": "2026-12-04-b2"
+    },
+    {
+      "title": "血压70%时间要达标，神经内科专家把脑出血底牌摊开讲",
+      "sources": [
+        "local_db",
+        "repo_daily_db",
+        "payload",
+        "mcp_manifest"
+      ],
+      "info_id": "yx5020261204916660241016640512",
+      "account": "4020260929892700078802757632",
+      "at": "2026-12-04T12:05:10",
+      "batch": "2026-12-04-b2"
+    },
+    {
+      "title": "马来西亚小哥90万租下汕头3座老厝，炖出一锅下南洋鸡煲",
+      "sources": [
+        "local_db",
+        "repo_daily_db",
+        "payload",
+        "mcp_manifest"
+      ],
+      "info_id": "yx5020261204916660907105669120",
+      "account": "4020260929892700078802757632",
+      "at": "2026-12-04T12:05:10",
+      "batch": "2026-12-04-b2"
     }
   ]
 }
