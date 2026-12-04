@@ -30,7 +30,7 @@ except Exception:
     pass
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REPO = os.path.normpath(os.path.join(ROOT, "..", "rmrb-picker-cloud"))
+REPO = os.path.normpath(os.path.join(ROOT, "..", "..", "rmrb-picker-cloud"))
 ACCOUNT_DEFAULT = "4020260929892700078802757632"
 
 DB_PATHS = [
