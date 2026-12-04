@@ -33,6 +33,17 @@ python scripts/build_html.py --drafts drafts/D.json，再 python scripts/check_a
 （--daily2 = 每日 2 篇模式：覆盖≥2 族 + 知识大学≤1 + 单族占比≤65%，忽略 -stickers 搭档）
 出现 ✗ / FAIL 就改到通过，不许带着 FAIL 推送。质检回改属于「改稿阶段」，按 V2.2 第 5A 节 bounded 执行：不删整句、不并句、不重排，只做句内清理；把改前/改后另存两份 txt 后跑 `python scripts/check_shuorenhua.py --before 改前.txt --after 改后.txt`，确认数字、否定、条件、比较、来源归属、引文一个没丢。
 
+【4.5 低创语义复审 + 微调闸门，推送前强制不可跳过（用户 2026-12-04 硬要求）】
+第 4 步五道质检只查格式/数字/说人话，查不出「这篇哪句话网上搜不到」「有没有为命中正则造的别扭句」。生成后必须再逐篇做一次语义复审，有风险就微调，复审通过才许推送：
+- `python scripts/check_creation_originality.py --drafts drafts/D.json`（机械自检，退出码非 0 先改到过）
+- `python scripts/low_creation_review.py prepare --drafts drafts/D.json --date D`（生成逐篇复审卡：自动带出第一手候选句/含数字句/开头3句/小节标题/source）
+- 逐篇读正文，对六问逐项作答写成 output/D/review_result.json：`python scripts/low_creation_review.py fill --date D --result output/D/review_result.json`
+  · 六问 = ①增量问（哪句网上搜不到但可核验，属反向增量/二次计算/多源交叉/清单化哪型）②洗稿问（与 source 连续≥15字？只换词保留逻辑？）③数字问（每个数字有据…发布来源或自行折算？无编造？）④正则痕迹问（有无为命中正则硬塞的别扭句）⑤同质问（同批开头/结构/句式/跑道雷同？）⑥AI味问（套话/夸饰/无源归属/读起来像不像人写的）；批次级另查跨篇同质。
+  · status：pass=通过 / adjusted=已微调（note 必写改了什么）/ na=不适用（note 说明理由）
+- `python scripts/low_creation_review.py check --date D`：**退出码必须 0**（有 pending 或 adjusted 未复跑 = 1 = 不许推送）
+- 微调闭环：任一问 adjusted → 改 drafts/D.json → 重跑 check_creation_originality.py + check_article_quality.py + build_html.py + build_yanxu_payload.py → 再跑 low_creation_review.py check。微调不复跑闸门视为没复审。
+- 红线：自检 0/0 ≠ 安全，六问的人工语义判断才是防线；宁可留复核也别为命中正则造句子（属 7.1 机械化拼凑）。复审卡与结论留在 output/D/ 备查。
+
 【5 配图】用 ImageGen 按 image_prompts 生成 6 张横版 1536x1024 图到 output/D/images_raw，提示词前加编号前缀 b1_1 到 b2_3；再用 _rename_images.py 归位、compress_images.py --date D 裁水印转 JPG。若 ImageGen 返回 429 限流，从同板块已有 JPG 池复用补齐，保证每篇至少 2 张，不要卡住不推。drafts 里每个 images[].src 必须是 output/D/images/*.jpg 且文件真实存在（不要留 .png 或 src_png 路径）。
 
 【6 独立封面 · 必须有，不许拿正文首图顶替】
@@ -55,7 +66,7 @@ python scripts/daily_guard.py done --date D --count 2 --ids "<info_id1,info_id2>
 然后**必须跑去重库收口**（用户 2026-12-04 硬规则）：`python scripts/after_push_sync.py`——
 它会把本批已推记录合并进三处去重库（本地 + 仓库根 + 仓库 daily）并 git commit/push；
 跳过这步 = 其他电脑 pull 不到已推记录 = 重复推送。
-汇报：推了几篇、板块、info_id、五道质检结果、封面直链；提醒用户在公众号后台手动勾选「内容由AI生成」（无开放接口）。
+汇报：推了几篇、板块、info_id、五道质检结果、低创语义复审六问结论（每篇 adjusted 了什么）、封面直链；提醒用户在公众号后台手动勾选「内容由AI生成」（无开放接口）。
 
 硬规则：标题用 wx_title；封面必须是独立封面；文末不写来源说明、不塞私域；与素材正文连续相同不得 ≥15 字；只进草稿箱不群发；一天只推这 2 篇。改稿保真：数字原值、否定范围、条件、比较关系、责任归属、引文一律不许改丢；不按命中次数机械替换套话；「写平实」需用户显式授权才允许降夸饰。此前全部配置（每日 2 篇 / 独立封面 / 言序→测试号 / 开机自检补跑 / 五拍 / 三重去重）保持不变。
 ```
