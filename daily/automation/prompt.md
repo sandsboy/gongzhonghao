@@ -52,6 +52,9 @@ node scripts/_yx_push.js --dir wechat_payload/D --account 4020260929892700078802
 
 【9 收尾】把 2 个素材原标题追加进 data/used_topics.json；运行
 python scripts/daily_guard.py done --date D --count 2 --ids "<info_id1,info_id2>"
+然后**必须跑去重库收口**（用户 2026-12-04 硬规则）：`python scripts/after_push_sync.py`——
+它会把本批已推记录合并进三处去重库（本地 + 仓库根 + 仓库 daily）并 git commit/push；
+跳过这步 = 其他电脑 pull 不到已推记录 = 重复推送。
 汇报：推了几篇、板块、info_id、五道质检结果、封面直链；提醒用户在公众号后台手动勾选「内容由AI生成」（无开放接口）。
 
 硬规则：标题用 wx_title；封面必须是独立封面；文末不写来源说明、不塞私域；与素材正文连续相同不得 ≥15 字；只进草稿箱不群发；一天只推这 2 篇。改稿保真：数字原值、否定范围、条件、比较关系、责任归属、引文一律不许改丢；不按命中次数机械替换套话；「写平实」需用户显式授权才允许降夸饰。此前全部配置（每日 2 篇 / 独立封面 / 言序→测试号 / 开机自检补跑 / 五拍 / 三重去重）保持不变。
