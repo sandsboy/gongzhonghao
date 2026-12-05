@@ -61,6 +61,12 @@ python scripts/apply_covers.py --date D
 node scripts/_yx_push.js --dir wechat_payload/D --account 4020260929892700078802757632 --theme blackgold
 脚本内置标题归一化硬去重（data/pushed_articles.json）与限流退避，不要加 --force。确认 _push_result.json 里恰好 2 条 published；async/status 0/media_id null 是正文 3 张图时的正常异步返回。
 
+【8.5 改作者 · 推送后必跑（用户 2026-12-05 定调，替代手动改）】
+言序 MCP 无 author 参数，推出来的草稿作者自动是「测试」，用户每次要手动改。改用微信官方接口 draft/update 批量改：
+`<PY> scripts/fix_draft_author.py --apply`（把作者=测试的草稿改成 config.local.json 的 default_author=吃喝玩乐GOO，只改 author，正文/图/摘要/排版原样保留）
+再 `<PY> scripts/fix_draft_author.py --dry-run` 复查残留应为 0 篇。
+前置：公众号 mp.weixin.qq.com → 设置与开发 → 基本配置 → IP 白名单已加本机出口 IP（2026-12-05 已加、通道实测通）。若报 40164，把报错里的新出口 IP 加进白名单再跑（家用宽带 IP 会变）。脚本幂等，已改过的稿不会重复处理；草稿箱里没有「测试」作者的稿时直接跳过，不算失败。
+
 【9 收尾】把 2 个素材原标题追加进 data/used_topics.json；运行
 python scripts/daily_guard.py done --date D --count 2 --ids "<info_id1,info_id2>"
 然后**必须跑去重库收口**（用户 2026-12-04 硬规则）：`python scripts/after_push_sync.py`——
