@@ -158,22 +158,62 @@ def build_article_payload(article, drafts, base_url, date=""):
             blocks.append({"type": "image", "url": u, "alt": cap})
         chapters.append({"type": "chapter", "title": sec.get("h", ""), "blocks": blocks})
 
-    if article.get("tips"):
-        chapters.append({
-            "type": "chapter", "title": "划重点",
-            "blocks": [{"type": "list", "style": "unordered",
-                        "items": list(article["tips"])}],
-        })
+    # ---- 收尾形态（2026-12-05 反低创 §7.1）----
+    # 旧实现给每篇硬编码追加「划重点」+「最后」两章，整批 6 章骨架完全一致，
+    # 命中微信推荐运营规范「结构、框架完全一致，或多要素高度重合」。
+    # 现按 ending_style 分四种形态，未指定时按篇序轮换，保证同批至少 3 种：
+    #   both      划重点(list) + 最后(ending+tags)  ← 原形态，每批最多 2 篇
+    #   qa        独立章「再确认三件事」+ list，ending/tags 并入该章，无「最后」
+    #   checklist tips 作为无标题 list 接在末节，ending/tags 并入末节，无独立章
+    #   scene     无独立章；tips 拆成末节末尾短段 + ending + tags，全部并入末节
+    # 信息守恒：tips/ending/tags 文字一字不改，只改章节标题与位置
+    # （吸收 lieflat-less-ai-tone 的「最小改动 / 信息守恒」原则）。
+    tips = list(article.get("tips") or [])
+    ending = article.get("ending") or ""
+    tags = article.get("tags") or []
+    style = (article.get("ending_style") or "").strip().lower()
+    if style not in ("both", "qa", "checklist", "scene"):
+        arts = drafts.get("articles", []) if isinstance(drafts, dict) else drafts
+        try:
+            seq = list(arts).index(article)
+        except (ValueError, TypeError):
+            seq = 0
+        style = ("both", "qa", "checklist", "scene")[seq % 4]
 
-    tail_blocks = []
-    if article.get("ending"):
-        tail_blocks.append({"type": "paragraph", "content": article["ending"]})
-    # 用户要求（2026-09-29，长期有效）：不出现「选题灵感来自…」来源说明，
-    # 避免被平台判定为 AI 采集内容。原 source_line 段落已移除。
-    if article.get("tags"):
-        tail_blocks.append({"type": "paragraph", "content": " ".join(article["tags"])})
-    if tail_blocks:
-        chapters.append({"type": "chapter", "title": "最后", "blocks": tail_blocks})
+    def tail_paras():
+        out = []
+        if ending:
+            out.append({"type": "paragraph", "content": ending})
+        # 用户要求（2026-09-29 长期有效）：不出现「选题灵感来自…」来源说明，
+        # 避免被平台判定为 AI 采集内容。原 source_line 段落已移除。
+        if tags:
+            out.append({"type": "paragraph", "content": " ".join(tags)})
+        return out
+
+    if style == "both":
+        if tips:
+            chapters.append({"type": "chapter", "title": "划重点",
+                             "blocks": [{"type": "list", "style": "unordered", "items": tips}]})
+        tb = tail_paras()
+        if tb:
+            chapters.append({"type": "chapter", "title": "最后", "blocks": tb})
+    elif style == "qa":
+        blocks = []
+        if tips:
+            blocks.append({"type": "list", "style": "unordered", "items": tips})
+        blocks += tail_paras()
+        if blocks:
+            chapters.append({"type": "chapter", "title": "再确认三件事", "blocks": blocks})
+    elif style == "checklist":
+        if chapters:
+            if tips:
+                chapters[-1]["blocks"].append({"type": "list", "style": "unordered", "items": tips})
+            chapters[-1]["blocks"] += tail_paras()
+    else:  # scene
+        if chapters:
+            for t in tips:
+                chapters[-1]["blocks"].append({"type": "paragraph", "content": t})
+            chapters[-1]["blocks"] += tail_paras()
 
     payload = {
         "title": title,
