@@ -92,7 +92,37 @@ user-invocable: true
 
 ## 第六步：排版交付
 
-按公众号编辑器要求输出 Markdown 并标注排版建议：建议字号 15-16px、行间距 1.75、段间距 2 倍、正文两端对齐、重点句加粗、每段不超过 4 行、配图建议位置用「【图：……】」标注。
+### 6.1 微信官方硬性规范（2026-12-07 新增，优先级高于一切第三方经验）
+
+依据微信开放文档《公众号编辑器插件开发规范》（developers.weixin.qq.com/doc/subscription/guide/product/plugin_spec.html，2026-08-26 版）及其官方校验仓库 `github.com/wechatjs/verify-article-structure-spec`。**以下是官方口径，必须逐条遵守；第三方编辑器给的字号/行距数值不是微信规定，见 6.3。**
+
+| 类别 | 官方要求（硬性规避） | 本项目落地 |
+|---|---|---|
+| 字体族 | **不建议设置任何 `font-family`**。公众号默认字体栈已优化创作端与 iOS/安卓阅读端一致性；自定义字体在 iOS 17+ 会让字号/字间距跑偏 | `build_html.py` 预览外壳可用默认栈，但**进入正文的 `<div class="wx">` 内所有元素不得带 font-family** |
+| line-height | 容器 `line-height` 不得小于其 `font-size`（多行文字会重叠）。排除：纯图片拼接、单行文字 | 正文统一 `line-height:1.9` + `font-size:16px`；任何多行块 ≥1.5 |
+| width | 禁止固定宽度导致居中不一致/水平溢出/跨屏比例差异；图片建议加 `data-w`（原始像素宽），否则加载超时会误报 | 正文元素用 `width:100%`/`max-width:100%`，不写 `width:NNNpx`；`<img>` 一律带 `data-w` |
+| height | 容器 `height:0` 且含文字 → 移动端全文不可见；父容器固定高度装不下子内容 → 裁剪 | 分隔线用空 `<section>`，内部不得有文字；不给含字容器设固定高度 |
+| text-align | 禁止 `text-align:start/end`（与外层对齐冲突时跨端渲染不一致） | 只用 `left/center/right`，不使用 `start/end` |
+| `<pre>` | 禁止用 `<pre>` 包普通正文（`white-space:pre` 不换行，窄屏截断） | 正文一律 `<p>`/`<section>` |
+| opacity | 禁止 `img opacity:0` + SVG 背景图叠加（发布后改不了图） | 不使用 |
+| caret-color | 禁止 `caret-color` 全透明 | 不使用 |
+| DOM 结构 | 同标签同样式单子节点连续嵌套 ≤15 层；`<span leaf>` 内只能行内元素；`<section nodeleaf>` 内只能官方组件/img | 保持扁平，层级远低于 15 |
+| SVG 动画 | `begin` 含 `touchstart` 必须同时含 `click` | 不使用 SVG 动画 |
+| Dark Mode | 文字背景尽量不用渐变；避免低对比度配色；不用 `!important`（会破坏平台公共样式与暗色覆盖）；不用图片承载纯文本 | 纯色背景、正文 `#3F3F3F` 类适中灰；无 `!important`、无渐变文字块 |
+
+### 6.2 官方校验脚本（推送前强制）
+
+```powershell
+# 渲染后、推送前跑：校验 HTML 是否符合微信官方排版规范
+python scripts/check_wx_layout.py --date <date>   # 退出码非 0 = 不许推送
+```
+
+脚本按官方规范逐条扫 `output/<date>/*.html` 的正文区（`<div class="wx">` 内）：font-family / line-height / 固定 width / height:0 含字 / text-align:start,end / `<pre>` / img 缺 data-w / `!important` / 嵌套层级。**任一阻断项命中必须先改 `build_html.py` 模板并重渲染，再重跑。**
+
+### 6.3 第三方经验值（非官方规定，仅作阅读体验参考）
+
+字号 15-16px、行距 1.6-1.8 倍、段间距 10-16px、首行不缩进、每段≤4 行、重点句加粗、配图位置用「【图：……】」标注。这些是编辑器/行业归纳的舒适区间，**不得写成「微信规定」**；与 6.1 官方硬性规范冲突时以 6.1 为准。
+
 
 ## 第七步：合规自检（发布前强制）
 

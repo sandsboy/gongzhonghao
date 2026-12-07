@@ -31,20 +31,57 @@ def esc(s):
     return html.escape(str(s), quote=False)
 
 
+def _img_pixel_width(path):
+    """读图片原始像素宽（给 img 加 data-w，微信官方 1.4.3 建议，避免加载超时误报宽度）。
+    纯标准库解析 PNG/JPEG/GIF 头，不依赖 Pillow。读不到返回 None。"""
+    try:
+        with open(path, 'rb') as f:
+            head = f.read(32)
+        if head[:8] == b'\x89PNG\r\n\x1a\n':
+            return int.from_bytes(head[16:20], 'big')
+        if head[:6] in (b'GIF87a', b'GIF89a'):
+            return int.from_bytes(head[6:8], 'little')
+        if head[:2] == b'\xff\xd8':  # JPEG: 扫描 SOF 段
+            with open(path, 'rb') as f:
+                data = f.read()
+            i = 2
+            while i < len(data) - 9:
+                if data[i] != 0xFF:
+                    i += 1
+                    continue
+                marker = data[i + 1]
+                if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+                    return int.from_bytes(data[i + 7:i + 9], 'big')
+                if marker in (0xD8, 0xD9) or 0xD0 <= marker <= 0xD7:
+                    i += 2
+                    continue
+                seglen = int.from_bytes(data[i + 2:i + 4], 'big')
+                i += 2 + seglen
+    except Exception:
+        pass
+    return None
+
+
 def img_tag(src, caption, color):
-    """图片：优先 base64 内嵌；找不到文件就用占位框"""
+    """图片：优先 base64 内嵌；找不到文件就用占位框。
+    微信官方规范 1.4.3：img 带 data-w（原始像素宽）避免加载超时误报宽度。"""
     data_uri = None
+    data_w = ''
     if src:
         p = src if os.path.isabs(src) else os.path.join(ROOT, src)
         if os.path.exists(p):
             ext = os.path.splitext(p)[1].lower().lstrip('.') or 'png'
             mime = 'image/jpeg' if ext in ('jpg', 'jpeg') else 'image/' + ext
-            b64 = base64.b64encode(open(p, 'rb').read()).decode()
+            raw = open(p, 'rb').read()
+            b64 = base64.b64encode(raw).decode()
             data_uri = 'data:%s;base64,%s' % (mime, b64)
+            w = _img_pixel_width(p)
+            if w:
+                data_w = ' data-w="%d"' % w
 
     if data_uri:
-        img = ('<img src="%s" style="display:block;width:100%%;max-width:100%%;'
-               'border-radius:6px;margin:0 auto;" />' % data_uri)
+        img = ('<img src="%s"%s style="display:block;width:100%%;max-width:100%%;'
+               'border-radius:6px;margin:0 auto;" />' % (data_uri, data_w))
     else:
         img = ('<section style="border:1px dashed %s;border-radius:6px;padding:26px 12px;'
                'text-align:center;color:#9A9A9A;font-size:13px;">'
@@ -84,7 +121,7 @@ def render_article(a, date, meta, slots=None):
     # ---- 导语
     if a.get('lead'):
         paras = ''.join(
-            '<p style="font-size:16px;line-height:1.9;color:#3F3F3F;margin:0 0 10px 0;'
+            '<p style="font-size:16px;line-height:1.8;color:#3F3F3F;margin:0 0 10px 0;'
             'letter-spacing:.5px;">%s</p>' % esc(p) for p in a['lead'])
         parts.append('<section style="background:#F7F7F7;border-left:3px solid %s;'
                      'padding:14px 16px;margin:0 0 24px 0;border-radius:2px;">%s</section>'
@@ -120,16 +157,16 @@ def render_article(a, date, meta, slots=None):
             parts.append(
                 '<p style="font-size:17px;font-weight:bold;color:#1A1A1A;'
                 'margin:26px 0 12px 0;line-height:1.6;letter-spacing:.5px;">'
-                '<span style="display:inline-block;width:6px;height:6px;background:%s;'
+                '<span data-ignore-width style="display:inline-block;width:6px;height:6px;background:%s;'
                 'border-radius:50%%;margin-right:8px;vertical-align:middle;"></span>%s</p>'
                 % (color, esc(h)))
         for p in sec.get('p', []):
             if p.strip().startswith('- '):
-                parts.append('<p style="font-size:16px;line-height:1.9;color:#3F3F3F;'
+                parts.append('<p style="font-size:16px;line-height:1.8;color:#3F3F3F;'
                              'margin:6px 0 6px 4px;letter-spacing:.5px;">· %s</p>'
                              % esc(p.strip()[2:]))
             else:
-                parts.append('<p style="font-size:16px;line-height:1.9;color:#3F3F3F;'
+                parts.append('<p style="font-size:16px;line-height:1.8;color:#3F3F3F;'
                              'margin:0 0 14px 0;letter-spacing:.5px;">%s</p>' % esc(p))
         # 该小节之后插图（图文并茂的点缀图）
         for im in after_pos.get(idx - 1, []):
@@ -158,7 +195,7 @@ def render_article(a, date, meta, slots=None):
 
     # ---- 结尾
     if a.get('ending'):
-        parts.append('<p style="font-size:16px;line-height:1.9;color:#3F3F3F;'
+        parts.append('<p style="font-size:16px;line-height:1.8;color:#3F3F3F;'
                      'margin:20px 0 14px 0;letter-spacing:.5px;">%s</p>'
                      % esc(a['ending']))
 
@@ -177,7 +214,7 @@ def render_article(a, date, meta, slots=None):
     related = meta.get('related') or []
     if related:
         rows = ''.join(
-            '<p style="font-size:14px;line-height:1.9;color:#3F3F3F;margin:0 0 8px 0;">%s</p>'
+            '<p style="font-size:14px;line-height:1.8;color:#3F3F3F;margin:0 0 8px 0;">%s</p>'
             % esc(r) for r in related)
         parts.append('<section style="background:#F7F7F7;border-radius:6px;'
                      'padding:14px 16px 6px 16px;margin:22px 0 0 0;">'
@@ -202,8 +239,9 @@ def render_article(a, date, meta, slots=None):
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>%s</title>
 <style>
-  body { margin:0; padding:24px 16px 60px; background:#FFFFFF;
-         font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif; }
+  /* 微信官方规范：不建议设置任何 font-family，正文用平台默认字体栈，保证创作端/iOS/安卓一致。
+     预览外壳也不设字体族，避免全选复制时被带进公众号正文。 */
+  body { margin:0; padding:24px 16px 60px; background:#FFFFFF; }
   .wx { max-width:677px; margin:0 auto; }
   .hint { max-width:677px; margin:0 auto 18px; padding:10px 14px; background:#FFF8E6;
           border:1px solid #F5E1A8; border-radius:6px; font-size:12px; color:#8A6D1F; line-height:1.7; }
