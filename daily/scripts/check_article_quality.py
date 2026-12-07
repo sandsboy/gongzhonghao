@@ -21,8 +21,14 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-RULES = {"min_paragraphs": 12, "max_paragraph_len": 120, "min_chars": 1200,
-         "max_images": 3, "min_sections": 4, "min_slots": 1}
+# 2026-12-05 用户要求「篇幅收短一点，但不能短到没广告插入空间」：
+# 微信文中广告硬条件——正文 ≥600 字 1 个、≥1000 字 2 个；广告卡片前后各 ≥300 字、
+# 两个广告位间距 ≥500 字（见 docs/流水线硬规则.md §8.8）。
+# 故硬下限设 1100（本闸门口径含 tips/ending/tags，折算纯正文约 ≥1000），
+# 软上限 1400 只提醒不阻断；严格的「前后 300 / 间距 500 / 2 个插入点」
+# 由 scripts/check_ad_space.py 单独校验。
+RULES = {"min_paragraphs": 12, "max_paragraph_len": 120, "min_chars": 1100,
+         "target_chars_max": 1400, "max_images": 3, "min_sections": 4, "min_slots": 1}
 
 # 三大板块均匀分布（用户 2026-10-21 起长期规则，细则见 config.json → account.theme_balance）
 THEME_GROUPS = {"美食": ("美食探店", "美食教程"),
