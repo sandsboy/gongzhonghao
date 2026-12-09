@@ -25,13 +25,13 @@ agent_created: true
 > + 2026-12-05 对已推 10 篇的实测排查结论；与爆款标题公式冲突时，**先避开低创判定**。
 > 所有稿件必须含至少一处第一手信息（实地/实测/比价或合规四型）。
 >
-> **🔴🔴 发布前语义复审闸门（2026-12-04 用户硬要求、2026-12-05 六问扩为九问，最高优先级，不可跳过）**：
+> **🔴🔴 发布前语义复审闸门（2026-12-04 用户硬要求、2026-12-05 六问扩九问、2026-12-07 扩十问，最高优先级，不可跳过）**：
 > 机械自检只查数字/字数/正则/统计特征，**做不了语义判断**。每篇生成后、推送草稿箱前，必须再走一遍
-> **v3 机械扫描 → 九问语义复审 → 有风险就微调 → 复审通过才推送**（详见执行流程 §5.5）：
+> **v3 机械扫描 → 十问语义复审 → 有风险就微调 → 复审通过才推送**（详见执行流程 §5.5）：
 > ```
 > python scripts/check_low_creation_v3.py --drafts drafts/<date>.json --check
 > python scripts/low_creation_review.py prepare --drafts drafts/<date>.json --date <date>
-> # 逐篇读正文，填九问结论（pass/adjusted/na，adjusted 必写微调内容）
+> # 逐篇读正文，填十问结论（pass/adjusted/na，adjusted 必写微调内容；第⑩问为推流适配问）
 > python scripts/low_creation_review.py fill --date <date> --result <结论.json>
 > python scripts/low_creation_review.py check --date <date>   # 退出码 0 才许推送
 > ```
@@ -386,6 +386,20 @@ agent_created: true
 注意：渲染前检查 `output/<date>/` 有没有**旧的选题 HTML**（比如选题换过、或旧流水线留下的同日文件），
 有就先删掉——build_html 只新增不清理，残留文件会混进交付目录。
 
+#### 微信官方排版规范校验（2026-12-07 新增，推送前强制）
+
+依据微信开放文档《公众号编辑器插件开发规范》（2026-08-26）+ 官方校验仓库 `wechatjs/verify-article-structure-spec`。
+`build_html.py` 已按官方规范生成（正文不设 font-family、img 带 data-w、不用 !important/固定宽度/pre/start-end、
+div 小圆点带 data-ignore-width 豁免）。渲染后**必须**跑本地校验：
+
+```powershell
+python scripts/check_wx_layout.py --date <date>   # 退出码非 0 = 命中官方阻断项，不许推送
+```
+
+校验项：font-family / !important / text-align:start,end / `<pre>` / line-height<font-size / 固定 width /
+img 缺 data-w / height:0 / DOM 嵌套>15 层。命中阻断 → 改 `build_html.py` 模板重渲染后重跑；
+提示项（如装饰元素固定宽度）不阻断但应尽快清零。详细规则见 `wechat-viral-article` SKILL 第六步。
+
 #### 文章模式必须「文字为主」——这是微信能不能自动插广告的前提（用户 2026-10-19 强调）
 
 **流量主的广告是微信自动插入正文的，不是我们手动插**；它只在图文消息（`article_type=news`、
@@ -412,7 +426,7 @@ agent_created: true
 微信官方门槛：正文 ≥600 字可插 1 个文中广告、≥1000 字可插 2 个；广告卡片前后各 ≥300 字、
 两广告位间距 ≥500 字；单篇最多 2 个文中广告 + 1 个底部广告。篇幅收短后仍须满足这些条件。
 
-### 5.5 发布前低创审核：v3 机械扫描 + 九问语义复审（2026-12-04 用户硬要求、2026-12-05 加固，推送前强制，不可跳过）
+### 5.5 发布前低创审核：v3 机械扫描 + 十问语义复审（2026-12-04 用户硬要求、2026-12-05 加固、2026-12-07 扩十问，推送前强制，不可跳过）
 
 机械自检（`check_creation_originality.py` / `check_low_creation_v3.py`）和数字/段落闸门只查**格式与统计特征**：
 数字组数、字数、正则命中、句长 CV、段落对称性、结构签名。
@@ -421,15 +435,15 @@ agent_created: true
 **每批生成后、推送前，必须再做一遍逐篇语义复审，发现风险就地微调，复审通过才推。每篇必须过审才许推送。**
 
 ```powershell
-# 0. v3 机械风险扫描（R1–R16），退出码非 0 先改到过
+# 0. v3 机械风险扫描（R1–R18），退出码非 0 先改到过
 & '<PY>' '<ROOT>\scripts\check_low_creation_v3.py' --drafts '<ROOT>\drafts\<date>.json' --check
 
-# a. 生成逐篇复审卡（含自动抓取的核验线索：第一手候选句、含数字句、开头3句、小节标题、source）
+# a. 生成逐篇复审卡（含自动抓取的核验线索：第一手候选句、含数字句、开头3句、小节标题、source、traffic_type）
 & '<PY>' '<ROOT>\scripts\low_creation_review.py' prepare --drafts '<ROOT>\drafts\<date>.json' --date <date>
 
-# b. 逐篇读正文，对九问逐项作答，写成结论 JSON（路径任意，如 output/<date>/review_result.json）
-#    九问：①增量问 ②洗稿问 ③数字问 ④正则痕迹问 ⑤同质问 ⑥AI味问
-#          ⑦过时信息问 ⑧标题诚实问 ⑨真人主导问（详见 low-creation-guard §4.5）
+# b. 逐篇读正文，对十问逐项作答，写成结论 JSON（路径任意，如 output/<date>/review_result.json）
+#    十问：①增量问 ②洗稿问 ③数字问 ④正则痕迹问 ⑤同质问 ⑥AI味问
+#          ⑦过时信息问 ⑧标题诚实问 ⑨真人主导问 ⑩推流适配问（详见 low-creation-guard §4.5）
 #    status：pass=通过 / adjusted=已微调（必须写 note 说明改了什么）/ na=不适用（须在 note 说明理由）
 & '<PY>' '<ROOT>\scripts\low_creation_review.py' fill --date <date> --result '<ROOT>\output\<date>\review_result.json'
 
@@ -442,7 +456,7 @@ agent_created: true
 → `build_html.py` → `build_yanxu_payload.py`，
 全部通过后再重跑 `low_creation_review.py check`。微调后不复跑闸门 = 视为没复审。
 
-**九问判定参考**（详见 `~/.workbuddy/skills/wechat-low-creation-guard/SKILL.md` §4.5）：
+**十问判定参考**（详见 `~/.workbuddy/skills/wechat-low-creation-guard/SKILL.md` §4.5）：
 
 | 问 | 通过标准 | 不通过怎么微调 |
 |---|---|---|
@@ -455,8 +469,9 @@ agent_created: true
 | ⑦过时信息问 | §8：未来日期、票价、放假、停运写明「以届时官方公告为准」；无已失效口径/价值衰减旧闻 | 补公告口径；删除失效政策引用 |
 | ⑧标题诚实问 | §5.3.3/5.3.4：标题不夸大严重程度、不隐藏关键信息制造悬念、与正文中心思想相符 | 改成具体场景/第一人称式，标题里的数字正文须有来源 |
 | ⑨真人主导问 | 运营规范 3.27：AI 只做选题/框架/资料，核心观点与主体内容人工深加工；不做脚本托管批量群发；不虚构人设；不靠技术手段规避检测 | 人工重写核心段落、补独立判断；发布走人工确认；裁水印/去 AI 字样合规靠提高信息增量而非隐藏来源 |
+| ⑩推流适配问 | 官方《推荐功能与内容创作指引》四真：有具体痛点/可执行方案（非纯情绪）、标题前15字含真实搜索词、有「转给家里人」的理由（省钱/防坑/家人）；traffic_type 已标注且全批单类不过半；无导购语 | 补一个可执行动作/清单；标题前半句埋搜索词；补家人场景句；删导购语 |
 
-**自检 0/0 ≠ 一定安全**：脚本通过只是入场券，九问逐项的人工语义判断才是防线。
+**自检 0/0 ≠ 一定安全**：脚本通过只是入场券，十问逐项的人工语义判断才是防线。
 `check_low_creation_v3.py` 只是「机械性风险检测器，不是 AI 鉴定器」（借鉴 dsh-style-detector 的定位声明），
 分数低不等于能通过平台判定。
 

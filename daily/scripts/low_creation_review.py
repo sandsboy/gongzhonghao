@@ -5,9 +5,11 @@
 背景：check_creation_originality.py 只做机械自检（数字组数/字数/正则命中），
 做不了「这篇哪句话网上搜不到」「有没有为命中正则造的别扭句子」等语义判断。
 本脚本把语义复审固化为可验证流程：
-  prepare  生成逐篇六问复审卡（含自动抓取的核验线索），status 默认 pending
+  prepare  生成逐篇十问复审卡（含自动抓取的核验线索），status 默认 pending
   fill     写入复审结论（pass / adjusted / na；adjusted 必须写微调内容）
   check    校验全部填完且无 block，退出码 0 才允许推送
+
+2026-12-07：九问扩为十问，新增「推流适配问」（对齐官方推荐指引四真 + 五类推流友好选题）。
 
 规则本体：~/.workbuddy/skills/wechat-low-creation-guard/SKILL.md §4.5
 用法：
@@ -37,6 +39,7 @@ QUESTIONS = [
     ("过时信息问", "（§8）未来日期、票价、放假安排、预售期、快递停运时间是否写明「以届时官方公告为准」？有无引用已修订废止的口径、或无新进展的价值衰减旧闻？"),
     ("标题诚实问", "（§5.3.3/5.3.4）标题有无夸大严重程度/紧急程度、隐藏关键信息制造悬念、无中生有？是否与正文中心思想相符、关联篇幅够？标题里的数字正文有无来源？"),
     ("真人主导问", "（运营规范 3.27）AI 是否只做选题/框架/资料，核心观点与主体内容是否人工深加工而非同义词替换？有无脚本托管批量群发、虚构人设、靠技术手段规避检测？后台 AI 声明是否已提醒用户勾选？"),
+    ("推流适配问", "（官方《推荐功能与内容创作指引》四真）①有无具体痛点/可执行方案（不是纯情绪空话）？②标题前15字有无真实搜索词？③有无「想转给家里人」的理由（省钱/防坑/家人场景）？traffic_type 是否标注且全批单类不过半？有无导购语（§6）？"),
 ]
 Q_KEYS = [q[0] for q in QUESTIONS]
 VALID = {"pass", "adjusted", "na"}
@@ -74,6 +77,7 @@ def evidence_of(art):
         "opening_3": sentences(text)[:3],
         "section_titles": [s.get("h", "") for s in (art.get("sections", []) or []) if s.get("h")],
         "source": art.get("source", {}),
+        "traffic_type": art.get("traffic_type", ""),
     }
 
 
@@ -188,7 +192,7 @@ def cmd_check(args):
     for x in bad:
         print(x)
     if not bad:
-        print("✓ 语义复审完成：六问已逐篇作答并记录，允许进入推送环节")
+        print("✓ 语义复审完成：十问已逐篇作答并记录，允许进入推送环节")
         print("  提醒：adjusted 项是否已重跑 check_creation_originality.py + check_article_quality.py？")
     print("=" * 60)
     return 1 if bad else 0

@@ -64,6 +64,12 @@ RULES = [
      "threshold": "非首图无 after 落点或落点越界（第 0 张主图/封面允许无 after）", "level": "block", "advice": "文中图每图标注 after=小节序号，图片内容对应该节"},
     {"id": "R16", "name": "虚构亲历 / 虚假人设", "basis": "§9 虚假人设、§3 不实信息、§7.3 引用疑似不存在的案例",
      "threshold": "出现「我实地/我昨天/亲测 X 天」等无来源亲历表述", "level": "block", "advice": "删掉，改用 §3.1.1 四型合规增量；不编故事"},
+    {"id": "R17", "name": "推流类型缺失 / 单类过半", "basis": "微信官方《推荐功能与内容创作指引》「四真」；选题 skill §二·六 五类推流友好选题",
+     "threshold": "单篇缺 traffic_type，或同批单类 ≥50%", "level": "warn",
+     "advice": "每篇标注 traffic_type（solution/savings/search/season/firsthand）；单类不过半，避免整批同质化"},
+    {"id": "R18", "name": "标题前 15 字无可搜索核心词", "basis": "微信搜一搜长尾流量（第三方复盘：文章搜索点击同比 +340%，官方未公布权重，仅作方向）",
+     "threshold": "标题前 15 字无「怎么/如何/多少钱/哪/几点/什么/清单/避坑/实测」等意图词且非明确主题", "level": "warn",
+     "advice": "标题前半句埋一个真实搜索词（怎么挑/多少钱/怎么做），长尾流量更稳；不要为凑词牺牲标题诚实（§5.3）"},
 ]
 
 # ---------------------------------------------------------------- 工具
@@ -220,8 +226,17 @@ def scan_article(a, idx):
     fp = [w for w in FIRST_PERSON if w in text]
     hits['R16'] = {'value': len(fp), 'flag': bool(fp), 'detail': ('命中：' + '、'.join(fp)) if fp else '无'}
 
+    # R18 标题前 15 字可搜索核心词（只提示，不阻断；官方未公布权重）
+    head15 = title[:15]
+    search_words = ['怎么', '如何', '多少钱', '哪', '几点', '什么', '清单', '避坑',
+                    '实测', '对照', '分档', '省', '别', '先', '还是', '能不能', '要不要']
+    has_search = any(w in head15 for w in search_words)
+    hits['R18'] = {'value': int(not has_search), 'flag': not has_search,
+                   'detail': '标题前15字「%s」/ 意图词 %s' % (head15, '有' if has_search else '无')}
+
     return {
         'idx': idx, 'title': title, 'theme': a.get('theme', ''),
+        'traffic_type': a.get('traffic_type', ''),
         'chars': len(text), 'paras': len(paras), 'heads': heads,
         'head_signature': '||'.join(heads),
         'open3': ''.join(paras[:3])[:120],
@@ -313,6 +328,17 @@ def scan_batch(scans, pushed_titles):
         return '场景/其他'
     tcnt = Counter(tstyle(s['title']) for s in scans)
     out['title_styles'] = dict(tcnt)
+
+    # R17 推流类型缺失 / 单类过半（只提示）
+    valid_types = {'solution', 'savings', 'search', 'season', 'firsthand'}
+    missing = [s['idx'] for s in scans if s.get('traffic_type') not in valid_types]
+    tc = Counter(s.get('traffic_type', '') for s in scans)
+    top_type, top_n = (tc.most_common(1)[0] if tc else ('', 0))
+    over_half = n >= 2 and top_n / n >= 0.50
+    out['R17'] = {'value': len(missing), 'flag': bool(missing) or over_half,
+                  'detail': '缺 traffic_type %d/%d 篇 %s / 类型分布 %s / 最多「%s」%d（%.0f%%）' % (
+                      len(missing), n, missing, dict(tc), top_type, top_n, 100 * top_n / max(1, n))}
+    out['traffic_types'] = dict(tc)
     out['pushed_count'] = len(pushed_titles)
     return out
 
@@ -355,7 +381,7 @@ def main():
         print('  节奏：' + s['hits']['R1']['detail'] + ' | ' + s['hits']['R2']['detail'])
     print('\n' + '=' * 72)
     print('批次级')
-    for rid in ['R10', 'R11', 'R12', 'R13', 'R14']:
+    for rid in ['R10', 'R11', 'R12', 'R13', 'R14', 'R17']:
         h = batch[rid]
         r = rule_map[rid]
         mark = '✗' if h['flag'] else '·'
