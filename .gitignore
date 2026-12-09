@@ -14,3 +14,14 @@ run.log
 # 本机专用凭据（含 AppSecret），绝不入库
 config.local.json
 run_summary.txt
+
+# 本机一次性产物 / 临时映射（2026-12-05，避免换电脑误读）
+_imagemap_*.json
+_overlap_*.txt
+tmp_work/
+daily/_imagemap_*.json
+daily/_overlap_*.txt
+daily/tmp_work/
+scripts/yanxu_token.tmp
+daily/scripts/yanxu_token.tmp
+**/yanxu_token.tmp

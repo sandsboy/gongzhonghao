@@ -46,3 +46,13 @@
 - 11:59 触发：guard check=DONE（count=2，08:47:15 完成），当天已推，立即结束，未做任何写稿/上传/推送动作。
 - 14:08 触发：guard check=DONE（count=2，08:47:15 完成），当天已推，立即结束，未做任何写稿/上传/推送动作。
 - 15:09 触发：guard check=DONE（count=2，08:47:15 完成），当天已推，立即结束，未做任何写稿/上传/推送动作。
+
+## 2026-12-05
+- guard check=DUE（13:41 触发）→ begin 占坑。git pull 最新。
+- 选题：美食探店（中新网·武汉中式漂亮饭，超30品牌/超300门店/七成中餐）+ 游玩攻略（人民日报·毛纳村雨林共生，3800亩/22天/1593管护员/3388亩茶园/22.08万人次）。两族配平，知识大学0篇，无历史重合。
+- 五道质检：首跑 overlap 15 处 + style「答案藏在」1 处 FAIL；bounded 句内改写 18 处（改前/改后快照跑 check_shuorenhua diff PASS），重跑全绿。低创机械自检首因正文 998 字阻断，补一句 sourced 事实（卓曦瑶打卡）过 1058 字。
+- 低创语义复审：六问逐篇 fill，#1 数字问/AI味问 2 处 adjusted（范围词在外地→在全国各地、推导强度下降、删无据推测），微调后重跑全部门禁+diff 全 0；low_creation_review check EXIT=0。
+- ImageGen 6/6 成功（无 429），压缩转 JPG 走临时 .png drafts 副本；make_covers 出 cover_1/2 + square，人工查验无乱码。
+- **第 7 步上传被硬阻断（未推送）**：`_yx_upload.js` 连配置端点 toolsvip.cn/mcp 连报 502（15 次退避）；curl 探测该域名不通，切 yanxuvip.cn 得 401。凭据 expiresAt=2026-11-25（已过期）。reconnect_plugin('yanxu') 报「未安装/未绑定」，list_installed_plugins 无连接器。按用户硬规则「推不出去如实汇报」，停止：未建 payload、未推送、未改作者、未写 used_topics/pushed_articles、guard 保持 running（不 done，供重连后补跑）。
+- 素材与成品全部就绪：drafts/2026-12-05.json、output/2026-12-05/{images,covers,review_result.json}。用户需在连接器面板重连「言序」授权后，重跑第 7 步上传链路（纯上传无副作用）。
+- **待办（跨会话）**：言序凭据过期 + 端点 502 是本机环境问题，非脚本 bug；重连后若仍 502，需确认 serverUrl 是否应从 toolsvip.cn 改为 yanxuvip.cn。

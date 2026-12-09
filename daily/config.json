@@ -1,11 +1,11 @@
 {
  "publish": {
   "channel": "yanxu",
-  "account_name": "测试",
+  "account_name": "吃喝玩乐GOO",
   "account_id": "4020260929892700078802757632",
   "theme": "blackgold",
   "mode": "draft_only",
-  "note": "用户 2026-11-11 最终定调：唯一推送通道=言序连接器→「测试」号→草稿箱，不群发。不走微信官方接口(40164)、不搞云端/代理/自建图床。account.name 只是内容人设定位，不是推送目标号。"
+  "note": "用户 2026-11-11 定调：唯一推送通道=言序连接器→草稿箱，不群发；不走微信官方接口(40164)推正文、不搞云端/代理/自建图床。2026-10-30 定调并在 2026-12-05 复核：目标公众号=「吃喝玩乐GOO」，禁止推「测试」号；运行时用 list_wechat_accounts 按名字实时解析（见 docs/流水线硬规则.md §7.5 / scripts/_yanxu_push.js），找不到就停下让用户绑定，不许改推别的号。account_id 是当前言序绑定通道 ID，仅作兜底记录。草稿「作者」字段推送后用 scripts/fix_draft_author.py 统一改成「吃喝玩乐GOO」（推送后必跑）。account.name 是内容人设定位，不是推送目标号。"
  },
  "account": {
   "name": "吃喝玩乐GOO",
@@ -45,7 +45,7 @@
     "ad": {
       "enabled": true,
       "slot_every_sections": 2,
-      "note": "广告由**微信流量主自动插入正文**，我们不手动插（用户 2026-10-19 澄清）。自动插入只发生在图文消息（article_type=news、有真实文字段落）上；整篇图片拼接/图片消息 newspic 没有文字节点，广告插不进去。所以文章模式的硬指标：段数≥12、单段≤120 字、字数 1100–1400（软上限只提醒）、图片≤3 张、小节≥4、纯正文≥1100 字 + 2 个合规文中广告位（前≥300/间距≥500/后≥300，由 scripts/check_ad_space.py 按段落自动校验）；微信是在段落之间而非小节之后插广告，ad_slots.json 只作人工参考，禁止把第二个插点放在最后一节之后（后面 0 字=插不进）。渲染后必须跑 scripts/check_article_quality.py + scripts/check_ad_space.py，FAIL 就不许推送。build_html 埋的 <!-- AD_SLOT_n --> 锚点与 output/<日期>/ad_slots.json 只是「文字节点位置清单」，供人参考或对接自营/互选广告；scripts/insert_ads.py 是可选的手动插广告工具，日常不需要跑。"
+      "note": "广告由**微信流量主自动插入正文**，我们不手动插（用户 2026-10-19 澄清）。自动插入只发生在图文消息（article_type=news、有真实文字段落）上；整篇图片拼接/图片消息 newspic 没有文字节点，广告插不进去。2026-12-05 用户要求「篇幅收短但不能短到没广告空间」后修订硬指标：段数≥12、单段≤120 字（建议≤90 字/手机3行）、闸门口径字数 1100–1400（软上限只提醒不阻断）、图片≤3 张、小节≥4；另由 scripts/check_ad_space.py 校验**纯正文（lead+各节p）≥1100 字 + 2 个合规文中广告位**（前≥300/间距≥500/后≥300，避开首尾）。微信是在**段落之间**而非小节之后插广告：ad_slots.json 只作人工参考，禁止把第二个插点放在最后一节之后（后面 0 字=插不进）。渲染后必须跑 check_article_quality.py + check_ad_space.py，FAIL 不许推送。build_html 埋的 <!-- AD_SLOT_n --> 锚点与 output/<日期>/ad_slots.json 只是「文字节点位置清单」；scripts/insert_ads.py 是可选的手动插广告工具，日常不需要跑。"
     }
   },
   "voice": {

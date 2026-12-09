@@ -83,10 +83,11 @@ def check_theme_balance(date, daily2=False):
             checks.append(('%s 占比 %.0f%% ≤ %.0f%%' % (g, 100.0 * n / total, 100 * BALANCE_MAX_SHARE),
                            n <= total * BALANCE_MAX_SHARE))
     else:
-        # 单稿批次（只推 3 篇长图文、没有 -stickers 搭档）时，2×3=6 的下限在数学上
-        # 无法满足，按 1/1/1 判定；两份稿的标准批次仍按每族 ≥2 执行。
-        # 上限 65% 保持不变，3 篇里任一族占 2 篇（66.7%）仍会 FAIL。
-        min_per = 1 if total <= 3 else BALANCE_MIN_PER_GROUP
+        # 小批次（total<=5，如用户明确要的 2 篇文章+2 篇贴图=4 篇）按 1/1/1 判定：
+        # 每族 ≥2 的数学下限在 4 篇批次里做不到（2+2+2=6），强行卡会误杀。
+        # 标准 6 篇批次（3 文章+3 贴图）仍按每族 ≥2 执行，规则不放宽。
+        # 上限 65% 保持不变；小批次靠「覆盖三族 + 占比≤65%」防扎堆。
+        min_per = 1 if total <= 5 else BALANCE_MIN_PER_GROUP
         for g in THEME_GROUPS:
             n = counts.get(g, 0)
             checks.append(('%s %d 篇 ≥ %d' % (g, n, min_per),
@@ -141,10 +142,17 @@ def check_drafts(drafts_path, slots_map=None):
             ('小节 %d ≥ %d' % (len(secs), RULES['min_sections']), len(secs) >= RULES['min_sections']),
             ('广告插入点 %d ≥ %d' % (slots, RULES['min_slots']), slots >= RULES['min_slots']),
         ]
+        soft = []
+        if chars > RULES['target_chars_max']:
+            soft.append('字数 %d 超出目标区间 1100–%d，建议精简（仅提醒，不阻断）'
+                        % (chars, RULES['target_chars_max']))
+        if max(lens or [0]) > 90:
+            soft.append('最长段 %d 字，手机端超过 3 行，建议拆段让广告有缝隙（仅提醒，不阻断）'
+                        % max(lens or [0]))
         out.append({'idx': i, 'title': title, 'theme': a.get('theme', ''),
                     'chars': chars, 'paragraphs': len(paras), 'images': len(images),
                     'sections': len(secs), 'slots': slots,
-                    'checks': rows, 'pass': all(ok for _, ok in rows)})
+                    'checks': rows, 'soft': soft, 'pass': all(ok for _, ok in rows)})
     return out
 
 
@@ -205,14 +213,16 @@ def main():
                           'theme_balance': balance},
                          ensure_ascii=False, indent=2))
     else:
-        print('== 文章模式质量闸门 %s（规则：段≥%d、单段≤%d 字、字数≥%d、图≤%d、小节≥%d、插入点≥%d）'
+        print('== 文章模式质量闸门 %s（段≥%d、单段≤%d 字、字数 %d–%d[软上限]、图≤%d、小节≥%d、插入点≥%d）'
               % (args.date, RULES['min_paragraphs'], RULES['max_paragraph_len'],
-                 RULES['min_chars'], RULES['max_images'], RULES['min_sections'],
-                 RULES['min_slots']))
+                 RULES['min_chars'], RULES['target_chars_max'], RULES['max_images'],
+                 RULES['min_sections'], RULES['min_slots']))
         for r in results:
             print('%s %s [%s]' % ('PASS' if r['pass'] else 'FAIL', r['title'][:22], r['theme']))
             for label, ok in r['checks']:
                 print('    %s %s' % ('OK ' if ok else 'NG ', label))
+            for s in r.get('soft', []):
+                print('    ~~ %s' % s)
         for r in rendered:
             print('%s 渲染 %s：正文 %d 字 / %d 图' % ('OK ' if r['pass'] else 'NG ', r['file'][:30],
                                                     r['chars'], r['imgs']))
