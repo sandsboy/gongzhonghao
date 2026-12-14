@@ -672,6 +672,18 @@ img 缺 data-w / height:0 / DOM 嵌套>15 层。命中阻断 → 改 `build_html
 > ② 旧会话调不到言序 MCP 工具时，可直连 `https://toolsvip.cn/mcp`（streamable-http，
 >    Bearer 用本机 connector 凭据解密，脚本 `人民日报日报/scripts/_yanxu_mcp.js`，图上传 `_yanxu_upload.js`，
 >    建稿发布 `_yanxu_push.js`）。言序绑定的账号名以 `list_wechat_accounts` 实时返回为准。
+>
+> **【2026-12-14 补充】言序工具可用但异步发布不落地 → 官方直连兜底**（与上一条「工具没注册」是不同场景）：
+> - `compose_article` 成功、`publish_article` 返回 `async=true, status=0, version_created=true`，
+>   但**等满 10 分钟**微信 `draft/batchget` 仍不见新稿（言序无独立发布状态查询工具）→ 判定言序异步队列故障。
+> - 改用本机官方直连 `wechat_draft_push.py` 兜底：
+>   ① `--check` 验通道；② 用 `_mcp_to_direct_<日期>.py` 把 MCP 扁平 blocks payload 转成
+>   `chapters[].blocks[]`（`image.data.url`→`image.url`，图片保持公网 URL 由 `read_image` 下载），
+>   payload 里直接写 `author=吃喝玩乐GOO`（直连 draft/add 能设作者，免事后改）；
+>   ③ 逐篇 `--payload <直连payload>`，返回 media_id 即落地；④ `draft/batchget` 核验草稿数=旧数+篇数、作者全对。
+> - **重复风险**：言序那批 info_id 若稍后异步补落地会同标题重复；兜底前已确认 10+ 分钟未落地，
+>   若后续草稿箱出现重复，删作者=「测试」的言序版、留作者=吃喝玩乐GOO 的直连版。
+> - 去重库 `after_push_sync.py --add` 照常回写。
 
 **两条通道并存**（用户 2026-09-30 选定）：
 - **长图文 → 微信官方接口**（`scripts/wechat_draft_push.py`，不依赖言序、可上云）：
