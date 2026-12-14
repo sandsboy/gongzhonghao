@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-09T09:51:16",
+  "updated": "2026-12-14T14:04:02",
   "note": "所有已推送 / 已建稿标题的权威去重库。来源：local_db + repo_daily_db + push_result + payload + mcp_manifest。归一化和 _yx_push.js 一致：去掉 [\\s，,。!！?？:：、≠=] 后比较。任何推送前必须先查此库。",
   "items": [
     {
@@ -2525,8 +2525,75 @@
       "batch": "2026-12-07-batch4"
     },
     {
+      "title": "冬天洗澡越烫越解乏？皮肤发痒就是这么来的",
+      "sources": [
+        "local_db",
+        "repo_daily_db",
+        "payload",
+        "mcp_manifest"
+      ],
+      "info_id": "yx5020261214920313291791585280",
+      "account": "4020260929892700078802757632",
+      "at": "2026-12-14T14:04:00",
+      "batch": "2026-12-14"
+    },
+    {
+      "title": "泡温泉一次两三百，这几个坑不避开就白花钱",
+      "sources": [
+        "local_db",
+        "repo_daily_db",
+        "payload",
+        "mcp_manifest"
+      ],
+      "info_id": "yx5020261214920313078184071168",
+      "account": "4020260929892700078802757632",
+      "at": "2026-12-14T14:04:00",
+      "batch": "2026-12-14"
+    },
+    {
+      "title": "电热毯能不能开一整夜？很多人一开始就弄错了",
+      "sources": [
+        "local_db",
+        "repo_daily_db",
+        "payload",
+        "mcp_manifest"
+      ],
+      "info_id": "yx5020261214920313243921452032",
+      "account": "4020260929892700078802757632",
+      "at": "2026-12-14T14:04:00",
+      "batch": "2026-12-14"
+    },
+    {
+      "title": "街边糖葫芦五块一串，自己熬糖挂霜就差这一步",
+      "sources": [
+        "local_db",
+        "repo_daily_db",
+        "payload",
+        "mcp_manifest"
+      ],
+      "info_id": "yx5020261214920313191660874752",
+      "account": "4020260929892700078802757632",
+      "at": "2026-12-14T14:04:00",
+      "batch": "2026-12-14"
+    },
+    {
+      "title": "黑乎乎的冻梨别用热水泡，东北人这样吃才对味",
+      "sources": [
+        "local_db",
+        "repo_daily_db",
+        "payload",
+        "mcp_manifest"
+      ],
+      "info_id": "yx5020261214920313140381314048",
+      "account": "4020260929892700078802757632",
+      "at": "2026-12-14T14:04:00",
+      "batch": "2026-12-14"
+    },
+    {
       "title": "冬天囤白菜不如随吃随买？算完这笔账再决定",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload",
         "mcp_manifest"
       ],
@@ -2536,6 +2603,8 @@
     {
       "title": "冬天晒被子，太阳一落就收反而潮",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload",
         "mcp_manifest"
       ],
@@ -2545,6 +2614,8 @@
     {
       "title": "冬天跑步穿太多反而着凉，三层穿衣法实测",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload",
         "mcp_manifest"
       ],
@@ -2554,6 +2625,8 @@
     {
       "title": "羽绒服机洗会炸？先看洗衣机这行字",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload",
         "mcp_manifest"
       ],
@@ -2563,6 +2636,8 @@
     {
       "title": "雪天开车别急着装防滑链，这几个动作先做对",
       "sources": [
+        "local_db",
+        "repo_daily_db",
         "payload",
         "mcp_manifest"
       ],
