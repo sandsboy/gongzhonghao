@@ -25,3 +25,24 @@ daily/tmp_work/
 scripts/yanxu_token.tmp
 daily/scripts/yanxu_token.tmp
 **/yanxu_token.tmp
+
+# ===== 仓库只记标题、不落文章正文/配图/中间产物（用户 2026-12-15 定调）=====
+# 去重库保留（daily/data/*.json、data/*.json 是权威标题库，必须入库同步）
+# 以下文章目录仅本地生成、推送后不入库，防止仓库臃肿
+drafts/
+output/
+candidates/
+candidates_ct/
+candidates_jkb/
+candidates_kp/
+candidates_merged/
+candidates_wx/
+wechat_payload/
+daily/state/fidelity/
+_cardlist_*.json
+_uploads_*.jsonl
+_urlmap_*.json
+_tickets_*.txt
+LATEST.md
+git_log.txt
+tmp_work_gitpush.log
