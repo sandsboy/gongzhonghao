@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-14T14:04:02",
+  "updated": "2026-12-15T18:21:25",
   "note": "所有已推送 / 已建稿标题的权威去重库。来源：local_db + repo_daily_db + push_result + payload + mcp_manifest。归一化和 _yx_push.js 一致：去掉 [\\s，,。!！?？:：、≠=] 后比较。任何推送前必须先查此库。",
   "items": [
     {
@@ -2588,6 +2588,63 @@
       "account": "4020260929892700078802757632",
       "at": "2026-12-14T14:04:00",
       "batch": "2026-12-14"
+    },
+    {
+      "title": "冬天防晒怎么做？坐窗边的人最容易漏掉这一步",
+      "sources": [
+        "local_db",
+        "repo_daily_db"
+      ],
+      "info_id": "lPeaJRSnxYJnDV-MGOs_Bj-PWIXRwMz2nzx_rybM-cY7zAdAOwzq9GeSKz1U3lvU",
+      "account": "4020260929892700078802757632",
+      "at": "2026-12-15T18:21:22",
+      "batch": "2026-12-15"
+    },
+    {
+      "title": "别再被七日白忽悠，美白产品先查这串号",
+      "sources": [
+        "local_db",
+        "repo_daily_db"
+      ],
+      "info_id": "lPeaJRSnxYJnDV-MGOs_BswPGpLudRoiKYBWh9XSBG2-tV_jlnklahqtgqTwJhZG",
+      "account": "4020260929892700078802757632",
+      "at": "2026-12-15T18:21:22",
+      "batch": "2026-12-15"
+    },
+    {
+      "title": "贵的面膜真更保湿吗？26款实测给出反常识结论",
+      "sources": [
+        "local_db",
+        "repo_daily_db"
+      ],
+      "info_id": "lPeaJRSnxYJnDV-MGOs_BmP7_zsRheu2-BNGfXlmoasU97HgaJEE5Vj-G8QdlAnc",
+      "account": "4020260929892700078802757632",
+      "at": "2026-12-15T18:21:22",
+      "batch": "2026-12-15"
+    },
+    {
+      "title": "冬天防晒怎么做？坐窗边最易漏这步",
+      "sources": [
+        "payload"
+      ],
+      "at": "direct_2026-12-15",
+      "batch": "direct_2026-12-15"
+    },
+    {
+      "title": "别再被七日白忽悠，美白先看这串号",
+      "sources": [
+        "payload"
+      ],
+      "at": "direct_2026-12-15",
+      "batch": "direct_2026-12-15"
+    },
+    {
+      "title": "贵的面膜更保湿吗？26款实测反常识",
+      "sources": [
+        "payload"
+      ],
+      "at": "direct_2026-12-15",
+      "batch": "direct_2026-12-15"
     },
     {
       "title": "冬天囤白菜不如随吃随买？算完这笔账再决定",
