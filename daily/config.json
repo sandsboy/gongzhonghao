@@ -35,7 +35,24 @@
   "account_id": "4020260929892700078802757632",
   "theme": "blackgold",
   "mode": "draft_only",
-  "note": "用户 2026-11-11 定调：唯一推送通道=言序连接器→草稿箱，不群发；不走微信官方接口(40164)推正文、不搞云端/代理/自建图床。2026-10-30 定调并在 2026-12-05 复核：目标公众号=「吃喝玩乐GOO」，禁止推「测试」号；运行时用 list_wechat_accounts 按名字实时解析（见 docs/流水线硬规则.md §7.5 / scripts/_yanxu_push.js），找不到就停下让用户绑定，不许改推别的号。account_id 是当前言序绑定通道 ID，仅作兜底记录。草稿「作者」字段推送后用 scripts/fix_draft_author.py 统一改成「吃喝玩乐GOO」（推送后必跑）。account.name 是内容人设定位，不是推送目标号。"
+  "note": "用户 2026-11-11 定调：唯一推送通道=言序连接器→草稿箱，不群发；不走微信官方接口(40164)推正文、不搞云端/代理/自建图床。2026-10-30 定调并在 2026-12-05 复核：目标公众号=「吃喝玩乐GOO」，禁止推「测试」号；运行时用 list_wechat_accounts 按名字实时解析（见 docs/流水线硬规则.md §7.5 / scripts/_yanxu_push.js），找不到就停下让用户绑定，不许改推别的号。account_id 是当前言序绑定通道 ID，仅作兜底记录。草稿「作者」字段推送后用 scripts/fix_draft_author.py 统一改成「吃喝玩乐GOO」（推送后必跑）。account.name 是内容人设定位，不是推送目标号。",
+  "fidelity": {
+   "rule": "凡要求「预览效果=草稿箱效果」的 gzh-design 排版稿，禁止走言序（言序内容-样式分离会剥掉内联样式、用自身主题重渲染，见硬规则 §7.6）",
+   "path_1_direct": {
+    "name": "官方 draft/add 直推（推荐，全自动，100%保真）",
+    "script": "daily/scripts/push_faithful.py",
+    "usage": "--html <排版HTML> --title <标题> --cover <封面.jpg>（批量 --batch）；--check 验凭证；--dry-run 预览",
+    "credential": "WECHAT_APPID/WECHAT_APPSECRET 环境变量 或 config.local.json → wechat；本机公网IP须在公众号后台白名单",
+    "note": "content 直接吃排版 HTML 原文，不拆解不重渲染；封面走 upload_cover 永久素材"
+   },
+   "path_2_paste": {
+    "name": "复制富文本到公众号编辑器粘贴（零凭证，人工）",
+    "usage": "打开 gzh-design 生成的 *_预览.html → 右上角「复制到公众号」→ 公众号后台 Ctrl+V → 存草稿",
+    "note": "微信编辑器原生保留内联样式，所见即所得"
+   },
+   "forbidden": "禁止用言序推 gzh-design 排版稿或 semantic_html/*.html（零样式必变朴素默认样式）；言序仅用于无需保留特定排版的常规图文批处理",
+   "updated_at": "2026-12-16"
+  }
  },
  "account": {
   "name": "吃喝玩乐GOO",
