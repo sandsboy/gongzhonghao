@@ -51,6 +51,17 @@
     "note": "微信编辑器原生保留内联样式，所见即所得"
    },
    "forbidden": "禁止用言序推 gzh-design 排版稿或 semantic_html/*.html（零样式必变朴素默认样式）；言序仅用于无需保留特定排版的常规图文批处理",
+   "fixed_layout": {
+    "rule": "走言序发布时统一套用固定版式模板；言序每次导入新文章会把主题重置为 neon，必须逐篇导入后、发布前显式套用，见硬规则 §7.7.1",
+    "template_name": "吃喝玩乐-固定版式",
+    "template_id": "6020261216921171062031851520",
+    "base_theme": "百变主题（分章·图志·墨卡·赛博蓝域）",
+    "apply_css": ".yanxu-style-theme-select → .yanxu-style-theme-menu-item-text:text-is(\"吃喝玩乐-固定版式\")",
+    "verify": "localStorage['yanxu.pref.style_id'] == 6020261216921171062031851520",
+    "script": "daily/scripts/push_knowledge.py",
+    "covers": {"腊八粥": "cover_laba.jpg", "数九消寒图": "cover_shujiu.jpg"},
+    "note": "言序友好稿由 gen_yanxu_friendly.py 生成（intro/heading2/quote/list 块齐全）；封面内容相关，不用默认封面"
+   },
    "updated_at": "2026-12-16"
   }
  },
