@@ -19,7 +19,7 @@
 | `gzh-writing-qc/` | 同名 | 公众号写作质检 |
 | `shuorenhua/` | 同名 | 去 AI 味 / 说人话（改稿阶段 bounded） |
 | `delivery-no-pseudoblock/` | 同名 | 交付前行为纪律 |
-| `authority-data-writing/` | 同名 | **权威报告平台取真实数据 + 自主原创**（2026-12-13 新增，§8.11）；对应 config 的 `authority_sources`，含 8 大权威平台清单与数据核验清单 |
+| `authority-data-writing/` | 同名 | **权威报告平台取真实数据 + 自主原创**（2026-12-13 新增，§8.11）；对应 config 的 `authority_sources`，含 26 大权威平台清单（2026-12-16 扩充，新增知识大学板块 6 源）与数据核验清单 |
 
 > `viral-title/` 与 `viral-writing/` 是**项目自有** skill（不在用户级目录），保留在本目录即可，
 > 由 `docs/写作与交付规范-V2.md` 直接引用，不需要复制到用户级目录。
