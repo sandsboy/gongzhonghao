@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-17T18:19:32",
+  "updated": "2026-12-17T22:27:11",
   "note": "所有已推送 / 已建稿标题的权威去重库。来源：local_db + repo_daily_db + push_result + payload + mcp_manifest。归一化和 _yx_push.js 一致：去掉 [\\s，,。!！?？:：、≠=] 后比较。任何推送前必须先查此库。",
   "items": [
     {
@@ -2799,6 +2799,106 @@
       ],
       "at": "mcp_2026-12-09",
       "batch": "mcp_2026-12-09"
+    },
+    {
+      "title": "贺岁档票房破8亿，年度大盘330亿，年底这波电影为啥突然热了",
+      "at": "2026-12-17",
+      "batch": "2026-12-17-batch10",
+      "sources": [
+        "authority_data_writing",
+        "original",
+        "fixed_layout"
+      ]
+    },
+    {
+      "title": "元旦国内机票订了145万张，热门线路1折起，这次出行有窍门",
+      "at": "2026-12-17",
+      "batch": "2026-12-17-batch10",
+      "sources": [
+        "authority_data_writing",
+        "original",
+        "fixed_layout"
+      ]
+    },
+    {
+      "title": "上半年演出票房304亿，歌迷专列开了上百列，看演出带火一座城",
+      "at": "2026-12-17",
+      "batch": "2026-12-17-batch10",
+      "sources": [
+        "authority_data_writing",
+        "original",
+        "fixed_layout"
+      ]
+    },
+    {
+      "title": "三季度出入境1.92亿人次，免签入境外国人涨24%",
+      "at": "2026-12-17",
+      "batch": "2026-12-17-batch10",
+      "sources": [
+        "authority_data_writing",
+        "original",
+        "fixed_layout"
+      ]
+    },
+    {
+      "title": "11月菜价同比跌了两成多，鸡蛋却涨了一成，这份账单得拆开看",
+      "at": "2026-12-17",
+      "batch": "2026-12-17-batch10",
+      "sources": [
+        "authority_data_writing",
+        "original",
+        "fixed_layout"
+      ]
+    },
+    {
+      "title": "冬至为啥被叫作“亚岁”，古人过得比现在热闹多了",
+      "at": "2026-12-17",
+      "batch": "2026-12-17-batch10",
+      "sources": [
+        "authority_data_writing",
+        "original",
+        "fixed_layout"
+      ]
+    },
+    {
+      "title": "火锅最早叫“古董羹”，从商周铜鼎到九宫格，它涮了两千年",
+      "at": "2026-12-17",
+      "batch": "2026-12-17-batch10",
+      "sources": [
+        "authority_data_writing",
+        "original",
+        "fixed_layout"
+      ]
+    },
+    {
+      "title": "元旦出游别踩这几个坑，消委会点名的三类问题，出门前先记牢",
+      "at": "2026-12-17",
+      "batch": "2026-12-17-batch10",
+      "sources": [
+        "authority_data_writing",
+        "original",
+        "fixed_layout"
+      ]
+    },
+    {
+      "title": "腊八蒜为啥会变绿？不是所有蒜都能腌成，关键在两个条件",
+      "at": "2026-12-17",
+      "batch": "2026-12-17-batch10",
+      "sources": [
+        "authority_data_writing",
+        "original",
+        "fixed_layout"
+      ]
+    },
+    {
+      "title": "没有暖气的古人，靠什么熬过冬天？“汤婆子”你可能见过",
+      "at": "2026-12-17",
+      "batch": "2026-12-17-batch10",
+      "sources": [
+        "authority_data_writing",
+        "original",
+        "fixed_layout"
+      ]
     }
   ]
 }
