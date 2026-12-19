@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-17T18:19:32",
+  "updated": "2026-12-19T08:35:04",
   "note": "所有已推送 / 已建稿标题的权威去重库。来源：local_db + repo_daily_db + push_result + payload + mcp_manifest。归一化和 _yx_push.js 一致：去掉 [\\s，,。!！?？:：、≠=] 后比较。任何推送前必须先查此库。",
   "items": [
     {
@@ -2714,6 +2714,102 @@
       "account": "4020260929892700078802757632",
       "at": "2026-12-17T18:19:30",
       "batch": "2026-12-17"
+    },
+    {
+      "title": "冬天晒后背15分钟，比多穿一件更暖和",
+      "sources": [
+        "local_db",
+        "repo_daily_db",
+        "payload"
+      ],
+      "info_id": "lPeaJRSnxYJnDV-MGOs_BhEIU4b83aiVwW58ue6Dvr3rhzf90_1n9eJRY6KwnvBh",
+      "account": "4020260929892700078802757632",
+      "at": "2026-12-19T08:35:02",
+      "batch": "2026-12-08-11-pending"
+    },
+    {
+      "title": "冬至这碗饺子，藏着近两千年前的一副药",
+      "sources": [
+        "local_db",
+        "repo_daily_db",
+        "payload"
+      ],
+      "info_id": "lPeaJRSnxYJnDV-MGOs_BqrZ5m3s9Ykk2zn3ioDBTBhCcuvd9_N_qw6_vCDI5frg",
+      "account": "4020260929892700078802757632",
+      "at": "2026-12-19T08:35:02",
+      "batch": "2026-12-08-11-pending"
+    },
+    {
+      "title": "圣诞姜饼屋两三百一个，自己烤一炉不到30块",
+      "sources": [
+        "local_db",
+        "repo_daily_db",
+        "payload"
+      ],
+      "info_id": "lPeaJRSnxYJnDV-MGOs_BoFOvYOTpynSBMNNPJoKdYCycNR7sdx1dJASK7M168Vl",
+      "account": "4020260929892700078802757632",
+      "at": "2026-12-19T08:35:02",
+      "batch": "2026-12-08-11-pending"
+    },
+    {
+      "title": "年糕一煮就化成一锅糊？下锅前少做这一步",
+      "sources": [
+        "local_db",
+        "repo_daily_db",
+        "payload"
+      ],
+      "info_id": "lPeaJRSnxYJnDV-MGOs_BjFhI_8wPOJ9Re4pGcUyEXhnMB8VqirAZWoe6PaowUzj",
+      "account": "4020260929892700078802757632",
+      "at": "2026-12-19T08:35:02",
+      "batch": "2026-12-08-11-pending"
+    },
+    {
+      "title": "热红酒一杯四十，红糖姜茶三块钱煮一锅",
+      "sources": [
+        "local_db",
+        "repo_daily_db",
+        "payload"
+      ],
+      "info_id": "lPeaJRSnxYJnDV-MGOs_BmDRSE59aBU5A8XMGFc7RCAK3AhcvBa2rluKnfNsMYs6",
+      "account": "4020260929892700078802757632",
+      "at": "2026-12-19T08:35:02",
+      "batch": "2026-12-08-11-pending"
+    },
+    {
+      "title": "脱毛衣噼里啪啦被电，冬天静电到底怎么防",
+      "sources": [
+        "local_db",
+        "repo_daily_db",
+        "payload"
+      ],
+      "info_id": "lPeaJRSnxYJnDV-MGOs_BvKHmtkvT0zP7jrkSag9j-nnCAFpIRWkDXZbR3Zt6KiO",
+      "account": "4020260929892700078802757632",
+      "at": "2026-12-19T08:35:02",
+      "batch": "2026-12-08-11-pending"
+    },
+    {
+      "title": "街边10块一个的烤红薯，为什么比家里烤的香",
+      "sources": [
+        "local_db",
+        "repo_daily_db",
+        "payload"
+      ],
+      "info_id": "lPeaJRSnxYJnDV-MGOs_Bhswaj6epQ1Ae8ScG6Oa0GsNpiTT7YwxwvuEF5TtmjIt",
+      "account": "4020260929892700078802757632",
+      "at": "2026-12-19T08:35:02",
+      "batch": "2026-12-08-11-pending"
+    },
+    {
+      "title": "雪后出门学企鹅走，老人孩子这样走不摔跤",
+      "sources": [
+        "local_db",
+        "repo_daily_db",
+        "payload"
+      ],
+      "info_id": "lPeaJRSnxYJnDV-MGOs_BofuPh6CLu4KpTmnglaye90QZNtDupP6SQAWQzl8lPUO",
+      "account": "4020260929892700078802757632",
+      "at": "2026-12-19T08:35:02",
+      "batch": "2026-12-08-11-pending"
     },
     {
       "title": "冬天防晒怎么做？坐窗边最易漏这步",
