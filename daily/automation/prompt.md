@@ -31,7 +31,7 @@ data/used_topics.json（历史素材原题必须排除）、data/pushed_articles
 用当天日期 D（YYYY-MM-DD）重抓七源：scripts/ 下 rmrb_fetch.py、jkb_fetch.py、kp_fetch.py、
 wx_fetch.py、ct_fetch.py、cn_fetch.py、ccdy_fetch.py 各带 --date D，失败跳源不中断；
 再跑 merge_candidates.py --date D --days 5。只读 candidates_merged/D.json。
-权威源清单看 daily/config.json → authority_sources.platforms（2026-12-16 起 26 个平台：原 20 个数据平台见硬规则 §8.13；新增知识大学板块 6 个百科/知识源——中国大百科全书·中国百科网、辞海网络版、科普中国、中国数字科技馆、中国科普网、中国国家图书馆，见硬规则 §8.14 与 board_policy.知识大学）；取材优先从这里取真实数据。知识大学板块只取权威词条/报告的客观知识元（定义/年代/沿革/数据/典故出处）作事实底料，严禁照搬词条正文、同义词替换式洗稿、复制或改写他人成稿（连续相同 ≥15 字判失败）。
+权威源清单看 daily/config.json → authority_sources.platforms（2026-12-20 起 38 个平台：原 26 个 + 民生财智板块 12 源——央行/住建部/发改委/中汽协/公安部/能源局/金融监管总局/人社部/医保局/气象局/邮政局/工信部，见硬规则 §8.15 与 board_policy.民生财智；只取客观统计与政策事实，不做投资建议、不制造焦虑，原创不洗稿）（2026-12-16 起 26 个平台：原 20 个数据平台见硬规则 §8.13；新增知识大学板块 6 个百科/知识源——中国大百科全书·中国百科网、辞海网络版、科普中国、中国数字科技馆、中国科普网、中国国家图书馆，见硬规则 §8.14 与 board_policy.知识大学）；取材优先从这里取真实数据。知识大学板块只取权威词条/报告的客观知识元（定义/年代/沿革/数据/典故出处）作事实底料，严禁照搬词条正文、同义词替换式洗稿、复制或改写他人成稿（连续相同 ≥15 字判失败）。
 
 【2 选题 2 篇】从 candidates_merged/D.json 挑 2 个与 used_topics.json、pushed_articles.json 都不重复、
 有硬事实的选题。板块优先「美食探店 / 美食教程 / 游玩攻略」，知识大学最多 1 篇，两篇不要撞同一族；
