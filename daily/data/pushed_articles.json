@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-19T08:35:00",
+  "updated": "2026-12-21T20:17:09",
   "note": "所有已推送 / 已建稿标题的权威去重库。来源：local_db + repo_daily_db + push_result + payload + mcp_manifest。归一化和 _yx_push.js 一致：去掉 [\\s，,。!！?？:：、≠=] 后比较。任何推送前必须先查此库。",
   "items": [
     {
@@ -2994,6 +2994,39 @@
         "authority_data_writing",
         "original",
         "fixed_layout"
+      ]
+    },
+    {
+      "title": "房贷利率3.1%，LPR连着18个月没动，你的月供降没降",
+      "at": "2026-12-21",
+      "batch": "2026-12-21-batch-finance3",
+      "sources": [
+        "authority_data_writing",
+        "original",
+        "fixed_layout",
+        "compliance_checked"
+      ]
+    },
+    {
+      "title": "油价刚降完又搁浅，加满一箱到底省多少",
+      "at": "2026-12-21",
+      "batch": "2026-12-21-batch-finance3",
+      "sources": [
+        "authority_data_writing",
+        "original",
+        "fixed_layout",
+        "compliance_checked"
+      ]
+    },
+    {
+      "title": "新能源车一年卖1646万辆，出口涨六成，国内却在喊冷",
+      "at": "2026-12-21",
+      "batch": "2026-12-21-batch-finance3",
+      "sources": [
+        "authority_data_writing",
+        "original",
+        "fixed_layout",
+        "compliance_checked"
       ]
     }
   ]
