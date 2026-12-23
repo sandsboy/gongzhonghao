@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-22T21:08:03",
+  "updated": "2026-12-23T17:23:27",
   "note": "所有已推送 / 已建稿标题的权威去重库。来源：local_db + repo_daily_db + push_result + payload + mcp_manifest。归一化和 _yx_push.js 一致：去掉 [\\s，,。!！?？:：、≠=] 后比较。任何推送前必须先查此库。",
   "items": [
     {
@@ -2668,6 +2668,96 @@
       "batch": "2026-12-15"
     },
     {
+      "title": "11月菜价同比跌了两成多，鸡蛋却涨了一成，这份账单得拆开看",
+      "sources": [
+        "local_db",
+        "repo_daily_db"
+      ],
+      "at": "2026-12-17",
+      "batch": "2026-12-17-batch10"
+    },
+    {
+      "title": "三季度出入境1.92亿人次，免签入境外国人涨24%",
+      "sources": [
+        "local_db",
+        "repo_daily_db"
+      ],
+      "at": "2026-12-17",
+      "batch": "2026-12-17-batch10"
+    },
+    {
+      "title": "上半年演出票房304亿，歌迷专列开了上百列，看演出带火一座城",
+      "sources": [
+        "local_db",
+        "repo_daily_db"
+      ],
+      "at": "2026-12-17",
+      "batch": "2026-12-17-batch10"
+    },
+    {
+      "title": "元旦出游别踩这几个坑，消委会点名的三类问题，出门前先记牢",
+      "sources": [
+        "local_db",
+        "repo_daily_db"
+      ],
+      "at": "2026-12-17",
+      "batch": "2026-12-17-batch10"
+    },
+    {
+      "title": "元旦国内机票订了145万张，热门线路1折起，这次出行有窍门",
+      "sources": [
+        "local_db",
+        "repo_daily_db"
+      ],
+      "at": "2026-12-17",
+      "batch": "2026-12-17-batch10"
+    },
+    {
+      "title": "冬至为啥被叫作“亚岁”，古人过得比现在热闹多了",
+      "sources": [
+        "local_db",
+        "repo_daily_db"
+      ],
+      "at": "2026-12-17",
+      "batch": "2026-12-17-batch10"
+    },
+    {
+      "title": "没有暖气的古人，靠什么熬过冬天？“汤婆子”你可能见过",
+      "sources": [
+        "local_db",
+        "repo_daily_db"
+      ],
+      "at": "2026-12-17",
+      "batch": "2026-12-17-batch10"
+    },
+    {
+      "title": "火锅最早叫“古董羹”，从商周铜鼎到九宫格，它涮了两千年",
+      "sources": [
+        "local_db",
+        "repo_daily_db"
+      ],
+      "at": "2026-12-17",
+      "batch": "2026-12-17-batch10"
+    },
+    {
+      "title": "腊八蒜为啥会变绿？不是所有蒜都能腌成，关键在两个条件",
+      "sources": [
+        "local_db",
+        "repo_daily_db"
+      ],
+      "at": "2026-12-17",
+      "batch": "2026-12-17-batch10"
+    },
+    {
+      "title": "贺岁档票房破8亿，年度大盘330亿，年底这波电影为啥突然热了",
+      "sources": [
+        "local_db",
+        "repo_daily_db"
+      ],
+      "at": "2026-12-17",
+      "batch": "2026-12-17-batch10"
+    },
+    {
       "title": "一年就玩一次雪，怎么安排才不亏",
       "sources": [
         "local_db",
@@ -2812,6 +2902,96 @@
       "batch": "2026-12-08-11-pending"
     },
     {
+      "title": "房贷利率3.1%，LPR连着18个月没动，你的月供降没降",
+      "sources": [
+        "local_db",
+        "repo_daily_db"
+      ],
+      "at": "2026-12-21",
+      "batch": "2026-12-21-batch-finance3"
+    },
+    {
+      "title": "新能源车一年卖1646万辆，出口涨六成，国内却在喊冷",
+      "sources": [
+        "local_db",
+        "repo_daily_db"
+      ],
+      "at": "2026-12-21",
+      "batch": "2026-12-21-batch-finance3"
+    },
+    {
+      "title": "油价刚降完又搁浅，加满一箱到底省多少",
+      "sources": [
+        "local_db",
+        "repo_daily_db"
+      ],
+      "at": "2026-12-21",
+      "batch": "2026-12-21-batch-finance3"
+    },
+    {
+      "title": "人均可支配收入34230元，和中位数差在哪",
+      "sources": [
+        "local_db",
+        "repo_daily_db"
+      ],
+      "at": "2026-12-22",
+      "batch": "2026-12-22-batch-finance3"
+    },
+    {
+      "title": "公积金别只盯着买房，去年还有2720亿用来租房",
+      "sources": [
+        "local_db",
+        "repo_daily_db"
+      ],
+      "at": "2026-12-22",
+      "batch": "2026-12-22-batch-finance3"
+    },
+    {
+      "title": "养老保险参保10.79亿人，你的社保卡还能干啥",
+      "sources": [
+        "local_db",
+        "repo_daily_db"
+      ],
+      "at": "2026-12-22",
+      "batch": "2026-12-22-batch-finance3"
+    },
+    {
+      "title": "元旦出门先看清12306这行字",
+      "sources": [
+        "local_db",
+        "repo_daily_db",
+        "payload"
+      ],
+      "info_id": "lPeaJRSnxYJnDV-MGOs_BmFsg8xKg7rivWPsOnPp2KaUAid65mXgVTjmdjrAF5IJ",
+      "account": "4020260929892700078802757632",
+      "at": "2026-12-23T17:23:24",
+      "batch": "2026-12-23-direct"
+    },
+    {
+      "title": "天冷为什么总想吃？身体在算一笔账",
+      "sources": [
+        "local_db",
+        "repo_daily_db",
+        "payload"
+      ],
+      "info_id": "lPeaJRSnxYJnDV-MGOs_Bv3uJbUXN5TszW6DLja91K1WurujoYOebgIOd-E7vdzh",
+      "account": "4020260929892700078802757632",
+      "at": "2026-12-23T17:23:24",
+      "batch": "2026-12-23-direct"
+    },
+    {
+      "title": "寒潮天炖羊肉怎么挑？这步最容易漏",
+      "sources": [
+        "local_db",
+        "repo_daily_db",
+        "payload"
+      ],
+      "info_id": "lPeaJRSnxYJnDV-MGOs_BtC8jTtXDVTKhqq8fff7eJ5jVUcFB2q55sYnzmclC7w0",
+      "account": "4020260929892700078802757632",
+      "at": "2026-12-23T17:23:24",
+      "batch": "2026-12-23-direct"
+    },
+    {
       "title": "冬天防晒怎么做？坐窗边最易漏这步",
       "sources": [
         "local_db",
@@ -2895,172 +3075,6 @@
       ],
       "at": "mcp_2026-12-09",
       "batch": "mcp_2026-12-09"
-    },
-    {
-      "title": "贺岁档票房破8亿，年度大盘330亿，年底这波电影为啥突然热了",
-      "at": "2026-12-17",
-      "batch": "2026-12-17-batch10",
-      "sources": [
-        "authority_data_writing",
-        "original",
-        "fixed_layout"
-      ]
-    },
-    {
-      "title": "元旦国内机票订了145万张，热门线路1折起，这次出行有窍门",
-      "at": "2026-12-17",
-      "batch": "2026-12-17-batch10",
-      "sources": [
-        "authority_data_writing",
-        "original",
-        "fixed_layout"
-      ]
-    },
-    {
-      "title": "上半年演出票房304亿，歌迷专列开了上百列，看演出带火一座城",
-      "at": "2026-12-17",
-      "batch": "2026-12-17-batch10",
-      "sources": [
-        "authority_data_writing",
-        "original",
-        "fixed_layout"
-      ]
-    },
-    {
-      "title": "三季度出入境1.92亿人次，免签入境外国人涨24%",
-      "at": "2026-12-17",
-      "batch": "2026-12-17-batch10",
-      "sources": [
-        "authority_data_writing",
-        "original",
-        "fixed_layout"
-      ]
-    },
-    {
-      "title": "11月菜价同比跌了两成多，鸡蛋却涨了一成，这份账单得拆开看",
-      "at": "2026-12-17",
-      "batch": "2026-12-17-batch10",
-      "sources": [
-        "authority_data_writing",
-        "original",
-        "fixed_layout"
-      ]
-    },
-    {
-      "title": "冬至为啥被叫作“亚岁”，古人过得比现在热闹多了",
-      "at": "2026-12-17",
-      "batch": "2026-12-17-batch10",
-      "sources": [
-        "authority_data_writing",
-        "original",
-        "fixed_layout"
-      ]
-    },
-    {
-      "title": "火锅最早叫“古董羹”，从商周铜鼎到九宫格，它涮了两千年",
-      "at": "2026-12-17",
-      "batch": "2026-12-17-batch10",
-      "sources": [
-        "authority_data_writing",
-        "original",
-        "fixed_layout"
-      ]
-    },
-    {
-      "title": "元旦出游别踩这几个坑，消委会点名的三类问题，出门前先记牢",
-      "at": "2026-12-17",
-      "batch": "2026-12-17-batch10",
-      "sources": [
-        "authority_data_writing",
-        "original",
-        "fixed_layout"
-      ]
-    },
-    {
-      "title": "腊八蒜为啥会变绿？不是所有蒜都能腌成，关键在两个条件",
-      "at": "2026-12-17",
-      "batch": "2026-12-17-batch10",
-      "sources": [
-        "authority_data_writing",
-        "original",
-        "fixed_layout"
-      ]
-    },
-    {
-      "title": "没有暖气的古人，靠什么熬过冬天？“汤婆子”你可能见过",
-      "at": "2026-12-17",
-      "batch": "2026-12-17-batch10",
-      "sources": [
-        "authority_data_writing",
-        "original",
-        "fixed_layout"
-      ]
-    },
-    {
-      "title": "房贷利率3.1%，LPR连着18个月没动，你的月供降没降",
-      "at": "2026-12-21",
-      "batch": "2026-12-21-batch-finance3",
-      "sources": [
-        "authority_data_writing",
-        "original",
-        "fixed_layout",
-        "compliance_checked"
-      ]
-    },
-    {
-      "title": "油价刚降完又搁浅，加满一箱到底省多少",
-      "at": "2026-12-21",
-      "batch": "2026-12-21-batch-finance3",
-      "sources": [
-        "authority_data_writing",
-        "original",
-        "fixed_layout",
-        "compliance_checked"
-      ]
-    },
-    {
-      "title": "新能源车一年卖1646万辆，出口涨六成，国内却在喊冷",
-      "at": "2026-12-21",
-      "batch": "2026-12-21-batch-finance3",
-      "sources": [
-        "authority_data_writing",
-        "original",
-        "fixed_layout",
-        "compliance_checked"
-      ]
-    },
-    {
-      "title": "公积金别只盯着买房，去年还有2720亿用来租房",
-      "at": "2026-12-22",
-      "batch": "2026-12-22-batch-finance3",
-      "sources": [
-        "authority_data_writing",
-        "original",
-        "fixed_layout",
-        "compliance_checked"
-      ]
-    },
-    {
-      "title": "人均可支配收入34230元，和中位数差在哪",
-      "at": "2026-12-22",
-      "batch": "2026-12-22-batch-finance3",
-      "sources": [
-        "authority_data_writing",
-        "original",
-        "fixed_layout",
-        "compliance_checked"
-      ]
-    },
-    {
-      "title": "养老保险参保10.79亿人，你的社保卡还能干啥",
-      "at": "2026-12-22",
-      "batch": "2026-12-22-batch-finance3",
-      "sources": [
-        "authority_data_writing",
-        "original",
-        "fixed_layout",
-        "compliance_checked"
-      ]
     }
   ]
 }
