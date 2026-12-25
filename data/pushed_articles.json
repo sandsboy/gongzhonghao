@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-24T23:37:28",
+  "updated": "2026-12-25T20:06:21",
   "note": "所有已推送 / 已建稿标题的权威去重库。来源：local_db + repo_daily_db + push_result + payload + mcp_manifest。归一化和 _yx_push.js 一致：去掉 [\\s，,。!！?？:：、≠=] 后比较。任何推送前必须先查此库。",
   "items": [
     {
@@ -3168,6 +3168,39 @@
       "title": "名字带小却是全年最冷，小寒比大寒低0.6℃",
       "at": "2026-12-24",
       "batch": "2026-12-24-batch-goo3-extra",
+      "sources": [
+        "authority_data_writing",
+        "original",
+        "fixed_layout",
+        "compliance_checked"
+      ]
+    },
+    {
+      "title": "早8点半破千人次，老字号早茶凭什么火",
+      "at": "2026-12-25",
+      "batch": "2026-12-25-batch-goo3",
+      "sources": [
+        "authority_data_writing",
+        "original",
+        "fixed_layout",
+        "compliance_checked"
+      ]
+    },
+    {
+      "title": "冻梨为啥发黑？凉水缓出冰壳再敲着吃",
+      "at": "2026-12-25",
+      "batch": "2026-12-25-batch-goo3",
+      "sources": [
+        "authority_data_writing",
+        "original",
+        "fixed_layout",
+        "compliance_checked"
+      ]
+    },
+    {
+      "title": "小年为啥南北差一天？官三民四船家五",
+      "at": "2026-12-25",
+      "batch": "2026-12-25-batch-goo3",
       "sources": [
         "authority_data_writing",
         "original",
